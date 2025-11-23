@@ -26,7 +26,7 @@ Write-Host "  - $funcAgents (main agents)" -ForegroundColor Gray
 Write-Host "  - $funcRag (RAG search)" -ForegroundColor Gray
 
 # Deploy RAG function
-Write-Host "`n[1/2] Deploying RAG function..." -ForegroundColor Yellow
+Write-Host "`n[1/3] Deploying RAG function..." -ForegroundColor Yellow
 $ragPath = Join-Path $PSScriptRoot "..\demos\02-rag-search\rag-function"
 Push-Location $ragPath
 
@@ -46,7 +46,7 @@ if ($LASTEXITCODE -eq 0) {
 Pop-Location
 
 # Deploy Agents function
-Write-Host "`n[2/2] Deploying Agents function..." -ForegroundColor Yellow
+Write-Host "`n[2/3] Deploying Agents function..." -ForegroundColor Yellow
 $agentsPath = Join-Path $PSScriptRoot "..\demos\04-real-ticket-creation\function"
 Push-Location $agentsPath
 
@@ -74,8 +74,37 @@ if ($LASTEXITCODE -eq 0) {
 }
 Pop-Location
 
+# Deploy Demo 03 Tool Functions
+Write-Host "`n[3/3] Deploying Demo 03 tool functions..." -ForegroundColor Yellow
+$demo03Path = Join-Path $PSScriptRoot "..\demos\03-agent-with-tools\function-tool"
+Push-Location $demo03Path
+
+Write-Host "  Installing dependencies..." -ForegroundColor Gray
+npm install --silent 2>&1 | Out-Null
+
+Write-Host "  Building TypeScript..." -ForegroundColor Gray
+npm run build 2>&1 | Out-Null
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "❌ Build failed" -ForegroundColor Red
+    Pop-Location
+    exit 1
+}
+
+Write-Host "  Publishing to Azure..." -ForegroundColor Gray
+func azure functionapp publish $funcAgents
+
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "✓ Demo 03 tool functions deployed (GetOrderStatus, CreateTicket)" -ForegroundColor Green
+} else {
+    Write-Host "❌ Demo 03 tool functions deployment failed" -ForegroundColor Red
+    Pop-Location
+    exit 1
+}
+Pop-Location
+
 # Test endpoints
-Write-Host "`n[3/3] Testing endpoints..." -ForegroundColor Yellow
+Write-Host "`n[4/4] Testing endpoints..." -ForegroundColor Yellow
 
 Write-Host "  Waiting for functions to warm up..." -ForegroundColor Gray
 Start-Sleep -Seconds 10
@@ -107,14 +136,33 @@ try {
     Write-Host "    ❌ Failed: $_" -ForegroundColor Red
 }
 
+Write-Host "  Testing /api/getorderstatus..." -ForegroundColor Gray
+try {
+    $orderResult = Invoke-RestMethod -Method GET -Uri "https://$funcAgents.azurewebsites.net/api/getorderstatus?orderId=12345"
+    Write-Host "    ✓ Order status: $($orderResult.status)" -ForegroundColor Green
+} catch {
+    Write-Host "    ❌ Failed: $_" -ForegroundColor Red
+}
+
+Write-Host "  Testing /api/createticket..." -ForegroundColor Gray
+try {
+    $toolTicketBody = @{ title = "Test"; description = "Test ticket"; customerId = "CUST-123" } | ConvertTo-Json
+    $toolTicketResult = Invoke-RestMethod -Method POST -Uri "https://$funcAgents.azurewebsites.net/api/createticket" -Body $toolTicketBody -ContentType "application/json"
+    Write-Host "    ✓ Tool ticket created: $($toolTicketResult.ticketId)" -ForegroundColor Green
+} catch {
+    Write-Host "    ❌ Failed: $_" -ForegroundColor Red
+}
+
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Green
 Write-Host "║  Deployment Complete!                                      ║" -ForegroundColor Green
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Green
 
 Write-Host "Function Endpoints (Anonymous Access):" -ForegroundColor Yellow
-Write-Host "  Triage:  https://$funcAgents.azurewebsites.net/api/triage" -ForegroundColor Cyan
-Write-Host "  Ticket:  https://$funcAgents.azurewebsites.net/api/ticket" -ForegroundColor Cyan
-Write-Host "  RAG:     https://$funcRag.azurewebsites.net/api/rag-search" -ForegroundColor Cyan
+Write-Host "  Triage:           https://$funcAgents.azurewebsites.net/api/triage" -ForegroundColor Cyan
+Write-Host "  Ticket:           https://$funcAgents.azurewebsites.net/api/ticket" -ForegroundColor Cyan
+Write-Host "  RAG:              https://$funcRag.azurewebsites.net/api/rag-search" -ForegroundColor Cyan
+Write-Host "  GetOrderStatus:   https://$funcAgents.azurewebsites.net/api/getorderstatus" -ForegroundColor Cyan
+Write-Host "  CreateTicket:     https://$funcAgents.azurewebsites.net/api/createticket" -ForegroundColor Cyan
 
 Write-Host "`nNext Steps for Demo 08:" -ForegroundColor Yellow
 Write-Host "  1. Open Azure AI Foundry VS Code extension" -ForegroundColor Gray

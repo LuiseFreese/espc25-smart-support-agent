@@ -19,7 +19,7 @@ Everything runs in Azure AI Foundry using the VS Code extension and YAML configu
 ```
 User Question
     ↓
-Foundry Agent (GPT-5.1-chat)
+Foundry Agent (GPT-4o)
     ↓
 Decides which tool to call:
     ├─ triage (classify intent)
@@ -31,6 +31,7 @@ Decides which tool to call:
 **Key Difference from Previous Demos:**
 - Demo 02: Local RAG with Python function
 - Demo 05: Copilot Studio plugin with triage/answer endpoints
+- Demo 07: Local multi-agent orchestration
 - **Demo 08: Cloud-native agent orchestration** with Foundry managing all tool invocations
 
 ## How to Use This Demo
@@ -217,6 +218,13 @@ I can't access the portal and need urgent help. Email: user@contoso.com
 | Demo 03     | SDK-based agent | Local Azure Functions, OpenAI SDK          |
 | Demo 05     | Copilot Studio  | REST API endpoints, no agent orchestration |
 | **Demo 08** | **Cloud Agent** | **Foundry orchestration, GA cloud tools**  |
+
+**Demo 08 Highlights:**
+- ✅ Zero local backend code required
+- ✅ Cloud-native orchestration
+- ✅ Composable tooling (OpenAPI + File Search + Azure AI Search)
+- ✅ Production-ready GA features
+- ✅ ~15 minute setup time
 
 
 

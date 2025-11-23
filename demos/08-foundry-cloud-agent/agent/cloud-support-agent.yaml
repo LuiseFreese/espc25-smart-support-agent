@@ -28,6 +28,13 @@ instructions: |
      - confidence: the confidence score from enterpriseSearch (if you used it, otherwise use 0.9)
   4. Return the ticket ID and your answer to the user.
 
+  SPECIAL CAPABILITIES:
+  - Your tools provide comprehensive support coverage:
+    * fileSearch → policy and FAQ questions
+    * enterpriseSearch → troubleshooting and product knowledge  
+    * triage → automatic classification
+    * ticket → automated ticket creation
+
   CRITICAL: When calling the ticket tool, you MUST include aiResponse with your full answer and confidence with the score.
   Never hallucinate. Only use data returned by tools.
 

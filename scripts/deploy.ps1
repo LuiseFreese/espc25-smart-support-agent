@@ -1111,11 +1111,52 @@ Write-Host "  Building backend..." -ForegroundColor Gray
 Push-Location "$PSScriptRoot\..\demos-ui\backend"
 npm install --silent 2>&1 | Out-Null
 npm run build --silent 2>&1 | Out-Null
+Pop-Location
 
-# Create deployment package
-Write-Host "  Creating deployment package..." -ForegroundColor Gray
+# Build Demo 03 and Demo 07
+Write-Host "  Building Demo 03 (Agent with Tools)..." -ForegroundColor Gray
+Push-Location "$PSScriptRoot\..\demos\03-agent-with-tools\agent"
+npm install --silent 2>&1 | Out-Null
+npm run build --silent 2>&1 | Out-Null
+Pop-Location
+
+Write-Host "  Building Demo 07 (Multi-Agent)..." -ForegroundColor Gray
+Push-Location "$PSScriptRoot\..\demos\07-multi-agent-orchestration"
+npm install --silent 2>&1 | Out-Null
+npm run build --silent 2>&1 | Out-Null
+Pop-Location
+
+# Create deployment package with demos
+Write-Host "  Creating deployment package with demos..." -ForegroundColor Gray
+Push-Location "$PSScriptRoot\..\demos-ui\backend"
 if (Test-Path "deploy.zip") { Remove-Item "deploy.zip" -Force }
-Compress-Archive -Path dist,node_modules,package.json -DestinationPath deploy.zip -Force
+
+# Create a temporary staging directory
+$stagingDir = "deploy-staging"
+if (Test-Path $stagingDir) { Remove-Item $stagingDir -Recurse -Force }
+New-Item -ItemType Directory -Path $stagingDir | Out-Null
+
+# Copy backend files
+Copy-Item -Path "dist" -Destination "$stagingDir\dist" -Recurse
+Copy-Item -Path "node_modules" -Destination "$stagingDir\node_modules" -Recurse
+Copy-Item -Path "package.json" -Destination "$stagingDir\package.json"
+
+# Copy Demo 03
+$demo03Path = "$stagingDir\demos\03-agent-with-tools\agent"
+New-Item -ItemType Directory -Path $demo03Path -Force | Out-Null
+Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\dist" -Destination "$demo03Path\dist" -Recurse
+Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\package.json" -Destination "$demo03Path\package.json"
+
+# Copy Demo 07
+$demo07Path = "$stagingDir\demos\07-multi-agent-orchestration"
+New-Item -ItemType Directory -Path $demo07Path -Force | Out-Null
+Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\dist" -Destination "$demo07Path\dist" -Recurse
+Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\package.json" -Destination "$demo07Path\package.json"
+Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\src" -Destination "$demo07Path\src" -Recurse
+
+# Create zip from staging directory
+Compress-Archive -Path "$stagingDir\*" -DestinationPath deploy.zip -Force
+Remove-Item $stagingDir -Recurse -Force
 
 # Deploy
 Write-Host "  Deploying to Azure (this may take 2-3 minutes)..." -ForegroundColor Gray

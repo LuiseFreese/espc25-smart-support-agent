@@ -1,6 +1,7 @@
 # Azure deployment outputs
 deployment-output.json
 deploy-output.txt
+app-settings.json
 *.tmp
 *.bak
 *.zip
@@ -10,6 +11,7 @@ deploy-output.txt
 # Planning/Roadmap (internal use)
 ROADMAP.md
 IMPROVEMENT-IDEAS.md
+DEPLOYMENT-SUCCESS.md
 
 # Environment files
 .env

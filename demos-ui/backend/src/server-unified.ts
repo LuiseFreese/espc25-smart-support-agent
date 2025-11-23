@@ -20,17 +20,29 @@ import { planQueries } from './queryPlanning.js';
 import { runSearchFanout } from './searchFanout.js';
 import { mergeResults } from './mergeResults.js';
 
-// Demo 07 imports (optional - only works when running locally with full repo)
+// Demo 07 imports (optional - works both locally and in cloud when demos are deployed)
 let runMultiAgentOrchestrator: any = null;
 
 // Async initialization for Demo 07
 (async () => {
     try {
-        const demo07Module = await import('../../../demos/07-multi-agent-orchestration/dist/index.js');
+        // Try local/development path first, then deployment path
+        let demo07Module;
+        try {
+            demo07Module = await import('../../../demos/07-multi-agent-orchestration/dist/index.js');
+        } catch {
+            try {
+                // In Azure deployment, demos are copied alongside backend dist
+                // @ts-ignore - path may not exist at compile time
+                demo07Module = await import('../demos/07-multi-agent-orchestration/dist/index.js');
+            } catch {
+                throw new Error('Demo 07 not found in any path');
+            }
+        }
         runMultiAgentOrchestrator = demo07Module.runMultiAgentOrchestrator;
         console.log('✅ Demo 07 multi-agent orchestration loaded');
     } catch (error) {
-        console.log('⚠️  Demo 07 not available (this is normal in cloud deployment)');
+        console.log('⚠️  Demo 07 not available:', error instanceof Error ? error.message : String(error));
     }
 })();
 
@@ -324,14 +336,25 @@ app.post('/api/agent-tools', async (req, res) => {
 
         console.log(`[Demo 03] Running agent with question: "${question}"`);
 
-        // Check if Demo 03 is available (requires full repository context)
-        const demo03Path = path.join(__dirname, '../../../demos/03-agent-with-tools/agent');
-        const scriptPath = path.join(demo03Path, 'dist', 'call-agent.js');
+        // Try multiple paths for Demo 03 (local development vs Azure deployment)
+        const fs = await import('fs');
+        
+        // Azure deployment path (relative to dist/server-unified.js)
+        let demo03Path = path.join(__dirname, '../demos/03-agent-with-tools/agent');
+        let scriptPath = path.join(demo03Path, 'dist', 'call-agent.js');
+        console.log(`[Demo 03] Trying Azure path: ${scriptPath}`);
+        
+        // If not found, try local development path
+        if (!fs.existsSync(scriptPath)) {
+            demo03Path = path.join(__dirname, '../../../demos/03-agent-with-tools/agent');
+            scriptPath = path.join(demo03Path, 'dist', 'call-agent.js');
+            console.log(`[Demo 03] Trying local path: ${scriptPath}`);
+        }
         
         // Check if script exists
-        const fs = await import('fs');
         if (!fs.existsSync(scriptPath)) {
-            console.log('⚠️  Demo 03 not available in this deployment');
+            console.log('⚠️  Demo 03 not available - script not found');
+            console.log('⚠️  Checked paths:', { __dirname, demo03Path, scriptPath });
             res.status(503).json({
                 error: 'Demo 03 (Agent with Tools) is not available in this deployment',
                 hint: 'This demo requires the full repository context and runs best locally. Try running "npm run dev" in demos-ui/backend locally.'
