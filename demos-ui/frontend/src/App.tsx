@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Prism from 'prismjs';
 import 'prismjs/themes/prism.css';
+import './prism-dark.css';
 import 'prismjs/components/prism-typescript';
 import {
   Tab,
@@ -36,7 +37,9 @@ import {
   Flowchart20Regular,
   Code20Regular,
   Target20Regular,
-  Library20Regular
+  Library20Regular,
+  WeatherMoon20Regular,
+  WeatherSunny20Regular
 } from '@fluentui/react-icons';
 
 // API Configuration - use environment variables for production
@@ -52,6 +55,7 @@ const useStyles = makeStyles({
     maxWidth: '1200px',
     marginLeft: 'auto',
     marginRight: 'auto',
+    minHeight: '100vh',
   },
   header: {
     display: 'flex',
@@ -73,6 +77,9 @@ const useStyles = makeStyles({
   headerSubtitle: {
     fontSize: '16px',
     color: tokens.colorNeutralForeground3,
+  },
+  themeToggle: {
+    minWidth: 'auto',
   },
   logo: {
     height: '60px',
@@ -273,7 +280,7 @@ interface Demo07Result {
   usage?: { prompt: number; completion: number; total: number };
 }
 
-export default function App() {
+export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean; onThemeToggle: () => void }) {
   const styles = useStyles();
   const [selectedTab, setSelectedTab] = useState<'demo01' | 'demo02' | 'demo03' | 'demo06' | 'demo07'>('demo01');
   const [streamingEnabled, setStreamingEnabled] = useState(false);
@@ -299,6 +306,15 @@ export default function App() {
   const [result07, setResult07] = useState<Demo07Result>({});
 
   const [expandedSnippets, setExpandedSnippets] = useState<Set<string>>(new Set());
+
+  // Update body class when dark mode changes
+  useEffect(() => {
+    if (isDarkMode) {
+      document.body.classList.add('dark-mode');
+    } else {
+      document.body.classList.remove('dark-mode');
+    }
+  }, [isDarkMode]);
 
   // Debug: Log result06 changes
   useEffect(() => {
@@ -684,12 +700,22 @@ export default function App() {
   return (
     <div className={styles.container}>
             <div className={styles.header}>
-        <img src="/ESPC_logo_rgb_colour_navdock_2023.svg" alt="ESPC 25" className={styles.logo} />
+        <img 
+          src={isDarkMode ? "/espc-dark.svg" : "/ESPC_logo_rgb_colour_navdock_2023.svg"} 
+          alt="ESPC 25" 
+          className={styles.logo} 
+        />
         <div className={styles.headerContent}>
           <div className={styles.headerTitle}>Smart Support Agents</div>
           <div className={styles.headerSubtitle}>Powered by Azure OpenAI & AI Search</div>
         </div>
-        <div style={{ width: '200px' }}></div>
+        <Button
+          appearance="subtle"
+          icon={isDarkMode ? <WeatherSunny20Regular /> : <WeatherMoon20Regular />}
+          onClick={onThemeToggle}
+          className={styles.themeToggle}
+          title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        />
       </div>
 
       <TabList selectedValue={selectedTab} onTabSelect={(_, data) => handleTabChange(data.value as any)}>

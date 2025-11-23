@@ -1,12 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { FluentProvider, webLightTheme } from '@fluentui/react-components';
+import { FluentProvider, webLightTheme, webDarkTheme } from '@fluentui/react-components';
 import App from './App';
+import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <FluentProvider theme={webLightTheme}>
-      <App />
-    </FluentProvider>
-  </React.StrictMode>
-);
+function Root() {
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  return (
+    <React.StrictMode>
+      <FluentProvider theme={isDarkMode ? webDarkTheme : webLightTheme}>
+        <App isDarkMode={isDarkMode} onThemeToggle={() => setIsDarkMode(!isDarkMode)} />
+      </FluentProvider>
+    </React.StrictMode>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')!).render(<Root />);

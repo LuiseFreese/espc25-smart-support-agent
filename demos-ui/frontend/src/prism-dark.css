@@ -1,0 +1,113 @@
+/* Dark theme for code snippets */
+.dark-mode pre[class*="language-"],
+.dark-mode code[class*="language-"] {
+  color: #f8f8f2 !important;
+  background: #272822 !important;
+  text-shadow: 0 1px rgba(0, 0, 0, 0.3);
+  font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+  font-size: 1em;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  word-wrap: normal;
+  line-height: 1.5;
+  tab-size: 4;
+  hyphens: none;
+}
+
+.dark-mode pre[class*="language-"] {
+  padding: 1em;
+  margin: 0.5em 0;
+  overflow: auto;
+  border-radius: 0.3em;
+  background: #272822 !important;
+}
+
+.dark-mode :not(pre) > code[class*="language-"] {
+  background: #272822 !important;
+  padding: 0.1em;
+  border-radius: 0.3em;
+}
+
+.dark-mode pre[class*="language-"] > code {
+  background: transparent !important;
+}
+
+.dark-mode .token.comment,
+.dark-mode .token.prolog,
+.dark-mode .token.doctype,
+.dark-mode .token.cdata {
+  color: #8292a2;
+}
+
+.dark-mode .token.punctuation,
+.dark-mode .token.operator,
+.dark-mode span.token.operator,
+.dark-mode span.token.punctuation {
+  color: #f8f8f2 !important;
+  background: transparent !important;
+}
+
+.dark-mode .token.namespace {
+  opacity: 0.7;
+}
+
+.dark-mode .token.property,
+.dark-mode .token.tag,
+.dark-mode .token.constant,
+.dark-mode .token.symbol,
+.dark-mode .token.deleted {
+  color: #f92672;
+}
+
+.dark-mode .token.boolean,
+.dark-mode .token.number {
+  color: #ae81ff;
+}
+
+.dark-mode .token.selector,
+.dark-mode .token.attr-name,
+.dark-mode .token.string,
+.dark-mode .token.char,
+.dark-mode .token.builtin,
+.dark-mode .token.inserted {
+  color: #a6e22e;
+}
+
+.dark-mode .token.entity,
+.dark-mode .token.url,
+.dark-mode .language-css .token.string,
+.dark-mode .style .token.string,
+.dark-mode .token.variable {
+  color: #f8f8f2;
+}
+
+.dark-mode .token.atrule,
+.dark-mode .token.attr-value,
+.dark-mode .token.function,
+.dark-mode .token.class-name {
+  color: #e6db74;
+}
+
+.dark-mode .token.keyword {
+  color: #66d9ef;
+}
+
+.dark-mode .token.regex,
+.dark-mode .token.important {
+  color: #fd971f;
+}
+
+.dark-mode .token.important,
+.dark-mode .token.bold {
+  font-weight: bold;
+}
+
+.dark-mode .token.italic {
+  font-style: italic;
+}
+
+.dark-mode .token.entity {
+  cursor: help;
+}
