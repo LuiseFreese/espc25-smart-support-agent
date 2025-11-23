@@ -227,6 +227,16 @@ const useStyles = makeStyles({
     fontWeight: 600,
     color: tokens.colorNeutralForeground2,
   },
+  tokenUsageBox: {
+    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
+    ...shorthands.borderRadius('4px'),
+    ...shorthands.padding('12px'),
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  tokenUsageDivider: {
+    borderLeft: `1px solid ${tokens.colorNeutralStroke2}`,
+    paddingLeft: '24px',
+  },
 });
 
 interface Demo01Result {
@@ -720,19 +730,19 @@ export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean
 
       <TabList selectedValue={selectedTab} onTabSelect={(_, data) => handleTabChange(data.value as any)}>
         <Tab icon={<Grid20Regular />} value="demo01">
-          Demo 01: AI Triage
+          AI Triage
         </Tab>
         <Tab icon={<DocumentSearch20Regular />} value="demo02">
-          Demo 02: Simple RAG
+          Simple RAG
         </Tab>
         <Tab icon={<Wrench20Regular />} value="demo03">
-          Demo 03: Agent Tools
+          Agent Tools
         </Tab>
         <Tab icon={<Search20Regular />} value="demo06">
-          Demo 06: Agentic Retrieval
+          Agentic Retrieval
         </Tab>
         <Tab icon={<BotSparkle20Regular />} value="demo07">
-          Demo 07: Multi-Agent
+          Multi-Agent
         </Tab>
       </TabList>
 
@@ -800,12 +810,7 @@ export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean
               const totalCostEUR = totalCostUSD * usdToEur;
               
               return (
-                <div className={styles.section} style={{ 
-                  backgroundColor: '#F3F2F1', 
-                  border: '1px solid #EDEBE9',
-                  borderRadius: '4px',
-                  padding: '12px'
-                }}>
+                <div className={styles.tokenUsageBox}>
                   <Text weight="semibold" size={300}>Token Usage & Cost</Text>
                   <div style={{ display: 'flex', gap: '24px', marginTop: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
@@ -819,7 +824,7 @@ export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean
                         Total: {result01.usage.total.toLocaleString()}
                       </Text>
                     </div>
-                    <div style={{ borderLeft: '1px solid #EDEBE9', paddingLeft: '24px' }}>
+                    <div className={styles.tokenUsageDivider}>
                       <Text size={200} style={{ fontWeight: 600, color: tokens.colorPaletteDarkOrangeForeground2 }}>
                         ~€{totalCostEUR.toFixed(4)} EUR
                       </Text>
@@ -1155,12 +1160,7 @@ Return JSON: {"category": "...", "priority": "...", "reasoning": "..."}\`
               const totalCostEUR = totalCostUSD * usdToEur;
               
               return (
-                <div className={styles.section} style={{ 
-                  backgroundColor: '#F3F2F1', 
-                  border: '1px solid #EDEBE9',
-                  borderRadius: '4px',
-                  padding: '12px'
-                }}>
+                <div className={styles.tokenUsageBox}>
                   <Text weight="semibold" size={300}>Token Usage & Cost</Text>
                   <div style={{ display: 'flex', gap: '24px', marginTop: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
@@ -1174,7 +1174,7 @@ Return JSON: {"category": "...", "priority": "...", "reasoning": "..."}\`
                         Total: {result02.usage.total.toLocaleString()}
                       </Text>
                     </div>
-                    <div style={{ borderLeft: '1px solid #EDEBE9', paddingLeft: '24px' }}>
+                    <div className={styles.tokenUsageDivider}>
                       <Text size={200} style={{ fontWeight: 600, color: tokens.colorPaletteDarkOrangeForeground2 }}>
                         ~€{totalCostEUR.toFixed(4)} EUR
                       </Text>
@@ -1483,12 +1483,7 @@ const queryVector = embeddingResponse.data[0].embedding;`}</code>
               const totalCostEUR = totalCostUSD * usdToEur;
               
               return (
-                <div className={styles.section} style={{ 
-                  backgroundColor: '#F3F2F1', 
-                  border: '1px solid #EDEBE9',
-                  borderRadius: '4px',
-                  padding: '12px'
-                }}>
+                <div className={styles.tokenUsageBox}>
                   <Text weight="semibold" size={300}>Token Usage & Cost</Text>
                   <div style={{ display: 'flex', gap: '24px', marginTop: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
@@ -1502,7 +1497,7 @@ const queryVector = embeddingResponse.data[0].embedding;`}</code>
                         Total: {result03.usage.total.toLocaleString()}
                       </Text>
                     </div>
-                    <div style={{ borderLeft: '1px solid #EDEBE9', paddingLeft: '24px' }}>
+                    <div className={styles.tokenUsageDivider}>
                       <Text size={200} style={{ fontWeight: 600, color: tokens.colorPaletteDarkOrangeForeground2 }}>
                         ~€{totalCostEUR.toFixed(4)} EUR
                       </Text>
@@ -1800,12 +1795,7 @@ if (response.choices[0].message.tool_calls) {
               const totalCostEUR = totalCostUSD * usdToEur;
               
               return (
-                <div className={styles.section} style={{ 
-                  backgroundColor: '#F3F2F1', 
-                  border: '1px solid #EDEBE9',
-                  borderRadius: '4px',
-                  padding: '12px'
-                }}>
+                <div className={styles.tokenUsageBox}>
                   <Text weight="semibold" size={300}>Token Usage & Cost</Text>
                   <div style={{ display: 'flex', gap: '24px', marginTop: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
@@ -1819,7 +1809,7 @@ if (response.choices[0].message.tool_calls) {
                         Total: {result06.usage.total.toLocaleString()}
                       </Text>
                     </div>
-                    <div style={{ borderLeft: '1px solid #EDEBE9', paddingLeft: '24px' }}>
+                    <div className={styles.tokenUsageDivider}>
                       <Text size={200} style={{ fontWeight: 600, color: tokens.colorPaletteDarkOrangeForeground2 }}>
                         ~€{totalCostEUR.toFixed(4)} EUR
                       </Text>
@@ -2130,12 +2120,7 @@ const allResults = await Promise.all(searchPromises);`}</code>
               const totalCostEUR = totalCostUSD * usdToEur;
               
               return (
-                <div className={styles.section} style={{ 
-                  backgroundColor: '#F3F2F1', 
-                  border: '1px solid #EDEBE9',
-                  borderRadius: '4px',
-                  padding: '12px'
-                }}>
+                <div className={styles.tokenUsageBox}>
                   <Text weight="semibold" size={300}>Token Usage & Cost</Text>
                   <div style={{ display: 'flex', gap: '24px', marginTop: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
@@ -2149,7 +2134,7 @@ const allResults = await Promise.all(searchPromises);`}</code>
                         Total: {result07.usage.total.toLocaleString()}
                       </Text>
                     </div>
-                    <div style={{ borderLeft: '1px solid #EDEBE9', paddingLeft: '24px' }}>
+                    <div className={styles.tokenUsageDivider}>
                       <Text size={200} style={{ fontWeight: 600, color: tokens.colorPaletteDarkOrangeForeground2 }}>
                         ~€{totalCostEUR.toFixed(4)} EUR
                       </Text>
