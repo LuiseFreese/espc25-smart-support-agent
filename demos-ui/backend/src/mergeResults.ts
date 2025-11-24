@@ -26,7 +26,7 @@ function getClient() {
 async function retryWithBackoff<T>(
     fn: () => Promise<T>, 
     maxRetries = 2, 
-    initialDelay = 10000 // Start with 10 seconds - Azure OpenAI rate limits need recovery time
+    initialDelay = 2000 // Start with 2 seconds for faster response
 ): Promise<T> {
     let lastError: any;
     
