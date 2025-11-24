@@ -9,12 +9,13 @@ Deploy **EVERYTHING** (all demos, all functions, all UI):
 ```
 
 This handles:
-- ✅ Demo 01 - AI Triage
+- ✅ Demo 01 - AI Triage (UI + backend endpoint)
 - ✅ Demo 02 - RAG Search (Python RAG function + UI)
 - ✅ Demo 03 - Agent with Tools (tool functions + agent + UI)
-- ✅ Demo 04 - Email System (main functions)
-- ✅ Demo 06 - Agentic Retrieval
-- ✅ Demo 07 - Multi-Agent Orchestration
+- ✅ Demo 04 - Email System (Azure Functions - event-driven, no local server needed)
+- ✅ Demo 05 - Copilot Plugin (triage & answer endpoints in func-agents, no local server needed)
+- ✅ Demo 06 - Agentic Retrieval (UI + backend endpoint)
+- ✅ Demo 07 - Multi-Agent Orchestration (multi-agent + UI)
 
 **Time:** ~3-5 minutes
 
@@ -80,6 +81,7 @@ func azure functionapp publish func-agents-<uniqueid>
 
 | Demo | Component | Deployed To | Script |
 |------|-----------|-------------|--------|
+| 01 | Triage Backend Endpoint | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
 | 01 | Triage UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
 | 02 | RAG Function (Python) | func-rag-* | `deploy-all.ps1` |
 | 02 | RAG UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
@@ -87,6 +89,8 @@ func azure functionapp publish func-agents-<uniqueid>
 | 03 | Agent Logic | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
 | 03 | Agent UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
 | 04 | Email System Functions | func-agents-* | `deploy-all.ps1` |
+| 05 | Triage Endpoint (for Copilot) | func-agents-* | `deploy-all.ps1` |
+| 05 | Answer Endpoint (for Copilot) | func-agents-* | `deploy-all.ps1` |
 | 06 | Agentic Retrieval Backend | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
 | 06 | Agentic Retrieval UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
 | 07 | Multi-Agent Logic | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
@@ -132,7 +136,8 @@ Azure Resources:
 │
 ├── func-agents-* (Node.js)
 │   ├── Demo 03: GetOrderStatus, CreateTicket
-│   └── Demo 04: GraphWebhook, triage, ticket, answer
+│   ├── Demo 04: GraphWebhook, triage, ticket, answer
+│   └── Demo 05: triage, answer (for Copilot Studio)
 │
 └── app-demos-backend-* (Node.js + Static Frontend)
     ├── Frontend (React + Fluent UI)
@@ -144,10 +149,20 @@ Azure Resources:
     │
     └── Backend (Express.js)
         ├── API endpoints for all demos
+        │   ├── /api/triage (Demo 01)
+        │   ├── /api/rag (Demo 02)
+        │   ├── /api/agent-tools (Demo 03)
+        │   ├── /api/agentic-retrieval (Demo 06)
+        │   └── /api/multi-agent (Demo 07)
         └── demos/ folder
             ├── 03-agent-with-tools/agent (TypeScript agent logic)
             └── 07-multi-agent-orchestration (orchestrator logic)
 ```
+
+**Key Points:**
+- **Demo 04 & 05**: Azure Functions only - no UI, event-driven (webhooks), no local server needed
+- **Demos 01, 02, 03, 06, 07**: Full-stack (React UI + Express backend)
+- **Demo 08**: Not deployed (was removed - Foundry cloud agent is cloud-only)
 
 ---
 
