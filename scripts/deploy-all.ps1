@@ -47,29 +47,52 @@ if ($LASTEXITCODE -eq 0) {
 Pop-Location
 
 # ============================================================
-# PART 2: Deploy Demo 03 Tool Functions + Demo 04 Main Functions
+# PART 2: Deploy Demo 04 Main Functions (includes Demo 03 tools & Demo 05 endpoints)
 # ============================================================
-Write-Host "`n[2/4] Deploying Tool Functions (Demo 03) + Main Functions (Demo 04)..." -ForegroundColor Yellow
+Write-Host "`n[2/4] Deploying Main Functions (Demo 04 + Demo 03 tools)..." -ForegroundColor Yellow
 
-# Build Demo 03 Tool Functions
-$demo03ToolPath = Join-Path $PSScriptRoot "..\demos\03-agent-with-tools\function-tool"
-Push-Location $demo03ToolPath
+# Step 2.1: Copy Demo 03 GetOrderStatus function into Demo 04
+$demo03ToolPath = Join-Path $PSScriptRoot "..\demos\03-agent-with-tools\function-tool\src"
+$demo04FunctionPath = Join-Path $PSScriptRoot "..\demos\04-real-ticket-creation\function"
 
-Write-Host "  Building Demo 03 tools..." -ForegroundColor Gray
+Write-Host "  Copying Demo 03 GetOrderStatus function..." -ForegroundColor Gray
+Copy-Item -Path "$demo03ToolPath\GetOrderStatus" -Destination "$demo04FunctionPath\src\functions\" -Recurse -Force
+
+# Step 2.2: Add GetOrderStatus registration to index.ts if not present
+$indexPath = "$demo04FunctionPath\src\index.ts"
+$indexContent = Get-Content $indexPath -Raw
+
+if ($indexContent -notmatch "GetOrderStatus") {
+    Write-Host "  Registering GetOrderStatus in index.ts..." -ForegroundColor Gray
+    
+    # Add import at top (after other imports)
+    $indexContent = $indexContent -replace "(import './functions/PingStorage';)", "`$1`nimport { getOrderStatus } from './functions/GetOrderStatus/index';"
+    
+    # Add registration before the DISABLED comment
+    $indexContent = $indexContent -replace "(// DISABLED: Use Graph webhook)", "app.http('GetOrderStatus', {`n  methods: ['GET'],`n  authLevel: 'anonymous',`n  handler: getOrderStatus`n});`n`n`$1"
+    
+    Set-Content -Path $indexPath -Value $indexContent
+}
+
+# Step 2.3: Build and Deploy Demo 04 Functions (now includes everything)
+Push-Location $demo04FunctionPath
+
+Write-Host "  Building Demo 04 functions..." -ForegroundColor Gray
 npm install --silent 2>&1 | Out-Null
 npm run build 2>&1 | Out-Null
 
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Demo 03 tool build failed" -ForegroundColor Red
+    Write-Host "❌ Demo 04 function build failed" -ForegroundColor Red
     Pop-Location
     exit 1
 }
 
 Write-Host "  Deploying to $agentsFunctionApp..." -ForegroundColor Gray
+Write-Host "    Includes: GraphWebhook, ProcessSupportEmail, triage, answer, ticket, GetOrderStatus, CreateTicket" -ForegroundColor DarkGray
 func azure functionapp publish $agentsFunctionApp 2>&1 | Out-Null
 
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "✓ Tool Functions + Main Functions deployed" -ForegroundColor Green
+    Write-Host "✓ Main Functions deployed (Demo 03, 04, 05 endpoints)" -ForegroundColor Green
 } else {
     Write-Host "❌ Function deployment failed" -ForegroundColor Red
     Pop-Location
