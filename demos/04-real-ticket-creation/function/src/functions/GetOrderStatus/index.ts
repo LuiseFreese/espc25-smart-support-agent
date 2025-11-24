@@ -88,8 +88,5 @@ export async function GetOrderStatus(
   }
 }
 
-app.http('GetOrderStatus', {
-  methods: ['GET'],
-  authLevel: 'anonymous',
-  handler: GetOrderStatus,
-});
+// NOTE: GetOrderStatus is registered in src/index.ts
+// Do not register here to avoid duplicate registration errors

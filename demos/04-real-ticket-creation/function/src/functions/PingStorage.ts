@@ -61,7 +61,8 @@ export async function PingStorage(req: HttpRequest, context: InvocationContext):
   }
 }
 
-app.http('PingStorage', {
+// NOTE: Azure Functions always deploys HTTP routes as lowercase
+app.http('pingstorage', {
   methods: ['GET'],
   authLevel: 'anonymous',
   handler: PingStorage

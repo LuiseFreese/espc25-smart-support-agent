@@ -2,7 +2,7 @@
   "name": "email-to-storage-function",
   "version": "1.0.0",
   "description": "Azure Function for automated email-to-storage ticket creation",
-  "main": "dist/index.js",
+  "main": "index.js",
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",

@@ -11,19 +11,20 @@ import { GetOrderStatus } from './functions/GetOrderStatus/index';
 import './functions/PingStorage';  // Auto-registers via app.http()
 
 // Event-driven email processing via Microsoft Graph webhooks
-app.http('GraphWebhook', {
+// NOTE: Azure Functions always deploys HTTP routes as lowercase
+app.http('graphwebhook', {
   methods: ['GET', 'POST'],
   authLevel: 'anonymous',  // Microsoft Graph validation requires public endpoint
   handler: GraphWebhook
 });
 
-app.http('ManageSubscription', {
+app.http('managesubscription', {
   methods: ['GET', 'POST', 'DELETE'],
   authLevel: 'function',
   handler: ManageSubscription
 });
 
-app.http('ProcessSupportEmail', {
+app.http('processsupportemail', {
   methods: ['GET', 'POST'],
   authLevel: 'function',
   handler: ProcessSupportEmail
@@ -49,7 +50,7 @@ app.http('ticket', {
 });
 
 // Demo 03: Tool functions for agent
-app.http('GetOrderStatus', {
+app.http('getorderstatus', {
   methods: ['GET'],
   authLevel: 'anonymous',
   handler: GetOrderStatus
