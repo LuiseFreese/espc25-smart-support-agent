@@ -144,9 +144,6 @@ class GraphService {
 </head>
 <body>
   <div class="container">
-    <div class="logo">
-      <img src="https://raw.githubusercontent.com/LuiseFreese/espc25-smart-support-agent/main/demos-ui/public/espc-logo.png" alt="ESPC Logo" />
-    </div>
     <div class="header">
       <h1>Support Request Received</h1>
       <div class="ticket-badge">Ticket ${ticketId}</div>

@@ -153,21 +153,17 @@ async function ProcessSupportEmail(request, context) {
                     EmailMessageId: email.id // Store email ID for deduplication
                 });
                 context.log(`Ticket created in Table Storage: ${rowKey}`);
-                // Step 5: Send response or forward
+                // Step 5: Always send response to customer (using Communication Services)
+                context.log(`Sending auto-reply (confidence: ${rag.confidence})...`);
+                await graphService.sendReply(customerEmail, email.subject, rag.answer, ticketId);
+                // Update status based on confidence
                 if (rag.confidence >= 0.7) {
-                    // High confidence - auto-reply
-                    context.log('Sending auto-reply (high confidence)...');
-                    await graphService.sendReply(customerEmail, email.subject, rag.answer, ticketId);
                     await storageService.updateTicketStatus(rowKey, 'AI Resolved - Awaiting Confirmation');
-                    context.log('Auto-reply sent');
+                    context.log('Auto-reply sent (high confidence)');
                 }
                 else {
-                    // Low confidence - forward to support team
-                    context.log('Forwarding to support team (low confidence)...');
-                    const supportTeamEmail = process.env.SUPPORT_TEAM_EMAIL || customerEmail;
-                    await graphService.forwardToSupport(supportTeamEmail, email.subject, ticketId, triage.category, triage.priority, rag.confidence, customerEmail, emailBody, rag.answer);
-                    await storageService.updateTicketStatus(rowKey, 'Needs Human Review');
-                    context.log('Forwarded to support team');
+                    await storageService.updateTicketStatus(rowKey, 'AI Resolved - Low Confidence');
+                    context.log('Auto-reply sent (low confidence)');
                 }
                 // Mark email as read
                 await graphService.markAsRead(email.id);

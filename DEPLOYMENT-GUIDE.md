@@ -79,22 +79,22 @@ func azure functionapp publish func-agents-<uniqueid>
 
 ## What Gets Deployed Where
 
-| Demo | Component | Deployed To | Script |
-|------|-----------|-------------|--------|
-| 01 | Triage Backend Endpoint | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 01 | Triage UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 02 | RAG Function (Python) | func-rag-* | `deploy-all.ps1` |
-| 02 | RAG UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 03 | Tool Functions (GetOrderStatus, CreateTicket) | func-agents-* | `deploy-all.ps1` |
-| 03 | Agent Logic | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 03 | Agent UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 04 | Email System Functions | func-agents-* | `deploy-all.ps1` |
-| 05 | Triage Endpoint (for Copilot) | func-agents-* | `deploy-all.ps1` |
-| 05 | Answer Endpoint (for Copilot) | func-agents-* | `deploy-all.ps1` |
-| 06 | Agentic Retrieval Backend | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 06 | Agentic Retrieval UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 07 | Multi-Agent Logic | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 07 | Multi-Agent UI | app-demos-backend | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| Demo | Component                                     | Deployed To             | Script                                |
+| ---- | --------------------------------------------- | ----------------------- | ------------------------------------- |
+| 01   | Triage Backend Endpoint                       | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 01   | Triage UI                                     | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 02   | RAG Function (Python)                         | func-rag-*              | `deploy-all.ps1`                      |
+| 02   | RAG UI                                        | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 03   | Tool Functions (GetOrderStatus, CreateTicket) | func-agents-*           | `deploy-all.ps1`                      |
+| 03   | Agent Logic                                   | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 03   | Agent UI                                      | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 04   | Email System Functions                        | func-agents-*           | `deploy-all.ps1`                      |
+| 05   | Triage Endpoint (for Copilot)                 | func-agents-*           | `deploy-all.ps1`                      |
+| 05   | Answer Endpoint (for Copilot)                 | func-agents-*           | `deploy-all.ps1`                      |
+| 06   | Agentic Retrieval Backend                     | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 06   | Agentic Retrieval UI                          | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 07   | Multi-Agent Logic                             | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| 07   | Multi-Agent UI                                | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
 
 ---
 

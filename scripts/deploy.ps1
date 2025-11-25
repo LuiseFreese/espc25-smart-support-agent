@@ -286,6 +286,15 @@ if ($failedResources -and $failedResources.Count -gt 0) {
 Write-Host "\n  Waiting for resources to initialize (60 sec)..." -ForegroundColor Gray
 Start-Sleep -Seconds 60
 
+# Extract unique ID from deployed function app name (needed for web app deployment later)
+$functionAppName = az functionapp list --resource-group $ResourceGroup --query "[?contains(name, 'func-agents')].name" -o tsv 2>$null | Select-Object -First 1
+if ($functionAppName) {
+    $uniqueId = $functionAppName -replace 'func-agents-',''
+    Write-Host "  ℹ️  Extracted unique ID: $uniqueId" -ForegroundColor Gray
+} else {
+    Write-Host "⚠️  Could not extract unique ID - web app deployment may fail" -ForegroundColor Yellow
+}
+
 # Link Communication Services domain
 Write-Host "`n[5/10] Configuring Communication Services..." -ForegroundColor Yellow
 
@@ -1140,6 +1149,10 @@ New-Item -ItemType Directory -Path $stagingDir | Out-Null
 Copy-Item -Path "dist" -Destination "$stagingDir\dist" -Recurse
 Copy-Item -Path "node_modules" -Destination "$stagingDir\node_modules" -Recurse
 Copy-Item -Path "package.json" -Destination "$stagingDir\package.json"
+
+# Copy frontend public assets (needed for HTML pages and static files)
+Copy-Item -Path "..\frontend\public" -Destination "$stagingDir\public" -Recurse
+Copy-Item -Path "..\frontend\dist" -Destination "$stagingDir\frontend-dist" -Recurse
 
 # Copy Demo 03
 $demo03Path = "$stagingDir\demos\03-agent-with-tools\agent"
