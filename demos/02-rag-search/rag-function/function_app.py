@@ -35,33 +35,55 @@ def get_source_url(title: str) -> str:
         return f"{GITHUB_REPO_BASE}/{filename}"
     return ""  # Return empty string instead of None for OpenAPI 2.0 compatibility
 
-# Initialize clients
-search_endpoint = os.getenv("AZURE_AI_SEARCH_ENDPOINT")
-search_key = os.getenv("AZURE_AI_SEARCH_API_KEY")
-index_name = os.getenv("AZURE_AI_SEARCH_INDEX", "kb-support")
-openai_api_key = os.getenv("AZURE_OPENAI_API_KEY")
+# Global variables for lazy initialization
+_openai_client = None
+_search_client = None
 
-# Use API key if provided, otherwise fall back to Managed Identity
-if openai_api_key:
-    openai_client = AzureOpenAI(
-        api_key=openai_api_key,
-        api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
-        azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT")
-    )
-else:
-    credential = DefaultAzureCredential()
-    token_provider = get_bearer_token_provider(credential, "https://cognitiveservices.azure.com/.default")
-    openai_client = AzureOpenAI(
-        azure_ad_token_provider=token_provider,
-        api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
-        azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT")
-    )
+def get_openai_client():
+    """Lazy initialization of OpenAI client"""
+    global _openai_client
+    if _openai_client is None:
+        openai_api_key = os.getenv("AZURE_OPENAI_API_KEY")
+        openai_endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
 
-search_client = SearchClient(
-    search_endpoint,
-    index_name,
-    AzureKeyCredential(search_key)
-)
+        if not openai_endpoint:
+            raise ValueError("AZURE_OPENAI_ENDPOINT environment variable not set")
+
+        # Use API key if provided, otherwise fall back to Managed Identity
+        if openai_api_key:
+            _openai_client = AzureOpenAI(
+                api_key=openai_api_key,
+                api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
+                azure_endpoint=openai_endpoint
+            )
+        else:
+            credential = DefaultAzureCredential()
+            token_provider = get_bearer_token_provider(credential, "https://cognitiveservices.azure.com/.default")
+            _openai_client = AzureOpenAI(
+                azure_ad_token_provider=token_provider,
+                api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-08-01-preview"),
+                azure_endpoint=openai_endpoint
+            )
+    return _openai_client
+
+def get_search_client():
+    """Lazy initialization of Search client"""
+    global _search_client
+    if _search_client is None:
+        search_endpoint = os.getenv("AZURE_AI_SEARCH_ENDPOINT")
+        search_key = os.getenv("AZURE_AI_SEARCH_API_KEY")
+        index_name = os.getenv("AZURE_AI_SEARCH_INDEX", "kb-support")
+
+        if not search_endpoint or not search_key:
+            raise ValueError("AZURE_AI_SEARCH_ENDPOINT and AZURE_AI_SEARCH_API_KEY environment variables required")
+
+        _search_client = SearchClient(
+            search_endpoint,
+            index_name,
+            AzureKeyCredential(search_key)
+        )
+    return _search_client
+
 
 @app.route(route="rag-search", auth_level=func.AuthLevel.ANONYMOUS)
 def rag_search(req: func.HttpRequest) -> func.HttpResponse:
@@ -83,7 +105,7 @@ def rag_search(req: func.HttpRequest) -> func.HttpResponse:
 
         # Generate embedding for the question
         embedding_deployment = os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT", "text-embedding-3-large")
-        embedding_response = openai_client.embeddings.create(
+        embedding_response = get_openai_client().embeddings.create(
             input=question,
             model=embedding_deployment
         )
@@ -92,7 +114,7 @@ def rag_search(req: func.HttpRequest) -> func.HttpResponse:
 
         # Perform semantic search with vector + text hybrid
         # Note: Using both vector and semantic together
-        results = search_client.search(
+        results = get_search_client().search(
             search_text=question,
             vector_queries=[{
                 "kind": "vector",
@@ -169,7 +191,7 @@ def rag_search(req: func.HttpRequest) -> func.HttpResponse:
 
         # Generate answer using GPT
         chat_deployment = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "gpt-5-1-chat")
-        chat_response = openai_client.chat.completions.create(
+        chat_response = get_openai_client().chat.completions.create(
             model=chat_deployment,
             messages=[
                 {
