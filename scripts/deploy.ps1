@@ -572,9 +572,47 @@ Write-Host "  ✓ RAG function configured" -ForegroundColor Green
 Write-Host "    Endpoint: $ragEndpoint" -ForegroundColor Gray
 
 # ============================================================================
+# Deploy Demo 03 Tool Functions (GetOrderStatus, CreateTicket)
+# ============================================================================
+Write-Host "`n  [6b.1] Deploying Demo 03 tool functions to Agents function app..." -ForegroundColor Cyan
+$demo03ToolPath = Join-Path $PSScriptRoot "..\demos\03-agent-with-tools\function-tool"
+
+if (Test-Path $demo03ToolPath) {
+    Push-Location $demo03ToolPath
+
+    # Install dependencies and build
+    Write-Host "    Installing dependencies..." -ForegroundColor Gray
+    npm install --silent 2>&1 | Out-Null
+
+    Write-Host "    Building TypeScript..." -ForegroundColor Gray
+    npm run build 2>&1 | Out-Null
+
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "  ❌ Build failed" -ForegroundColor Red
+        Pop-Location
+        exit 1
+    }
+
+    # Deploy to Agents function app
+    Write-Host "    Publishing to Agents function app..." -ForegroundColor Gray
+    func azure functionapp publish $funcAgents --javascript
+
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  ✓ Demo 03 tool functions deployed (GetOrderStatus, CreateTicket)" -ForegroundColor Green
+    } else {
+        Write-Host "  ❌ Demo 03 tool deployment failed" -ForegroundColor Red
+        Pop-Location
+        exit 1
+    }
+    Pop-Location
+} else {
+    Write-Host "  ⚠️  Demo 03 tool functions not found - skipping" -ForegroundColor Yellow
+}
+
+# ============================================================================
 # Deploy Agents Function (Demo 04 + Demo 05)
 # ============================================================================
-Write-Host "`n  [6b] Deploying Agents function (Demo 04 + Demo 05)..." -ForegroundColor Cyan
+Write-Host "`n  [6b.2] Deploying Agents function (Demo 04 + Demo 05)..." -ForegroundColor Cyan
 Write-Host "       Includes: Email processing endpoints AND Copilot Studio triage/answer endpoints" -ForegroundColor Gray
 $demo04Path = Join-Path $PSScriptRoot "..\demos\04-real-ticket-creation\function"
 
@@ -1088,9 +1126,8 @@ az role assignment create `
     --assignee $appPrincipalId `
     --scope "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.KeyVault/vaults/$keyVaultName" | Out-Null
 
-# Configure app settings with direct values (same pattern as Function Apps)
-# Note: Using direct values instead of Key Vault references for better compatibility
-Write-Host "  Configuring environment variables..." -ForegroundColor Gray
+# Configure app settings with ALL required environment variables for demos
+Write-Host "  Configuring environment variables (OpenAI, Search, Storage, RAG)..." -ForegroundColor Gray
 
 az webapp config appsettings set `
     --name $appName `
@@ -1104,10 +1141,13 @@ az webapp config appsettings set `
         "AZURE_AI_SEARCH_INDEX=kb-support" `
         "RAG_ENDPOINT=$ragEndpoint" `
         "RAG_API_KEY=$ragFunctionKey" `
+        "AZURE_FUNCTION_APP_URL=https://$funcAgents.azurewebsites.net/api" `
+        "STORAGE_ACCOUNT_NAME=$storageAccountName" `
+        "STORAGE_ACCOUNT_KEY=$storageKey" `
         "PORT=8080" `
         "WEBSITE_NODE_DEFAULT_VERSION=~20" | Out-Null
 
-Write-Host "  ✅ App settings configured" -ForegroundColor Green
+Write-Host "  ✅ App settings configured (Demo 02, 03, 07 ready)" -ForegroundColor Green
 
 # Set startup command
 az webapp config set `
@@ -1154,16 +1194,18 @@ Copy-Item -Path "package.json" -Destination "$stagingDir\package.json"
 Copy-Item -Path "..\frontend\public" -Destination "$stagingDir\public" -Recurse
 Copy-Item -Path "..\frontend\dist" -Destination "$stagingDir\frontend-dist" -Recurse
 
-# Copy Demo 03
+# Copy Demo 03 (with node_modules - needed for spawned process)
 $demo03Path = "$stagingDir\demos\03-agent-with-tools\agent"
 New-Item -ItemType Directory -Path $demo03Path -Force | Out-Null
 Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\dist" -Destination "$demo03Path\dist" -Recurse
+Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\node_modules" -Destination "$demo03Path\node_modules" -Recurse
 Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\package.json" -Destination "$demo03Path\package.json"
 
-# Copy Demo 07
+# Copy Demo 07 (with node_modules - needed for import)
 $demo07Path = "$stagingDir\demos\07-multi-agent-orchestration"
 New-Item -ItemType Directory -Path $demo07Path -Force | Out-Null
 Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\dist" -Destination "$demo07Path\dist" -Recurse
+Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\node_modules" -Destination "$demo07Path\node_modules" -Recurse
 Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\package.json" -Destination "$demo07Path\package.json"
 Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\src" -Destination "$demo07Path\src" -Recurse
 
@@ -1180,6 +1222,12 @@ try {
         --src deploy.zip `
         --timeout 600 2>&1 | Out-Null
     Write-Host "  ✅ Backend deployed successfully" -ForegroundColor Green
+
+    # Restart to ensure environment variables are loaded
+    Write-Host "  Restarting App Service to load environment variables..." -ForegroundColor Gray
+    az webapp restart --name $appName --resource-group $ResourceGroup 2>&1 | Out-Null
+    Write-Host "  ✅ App Service restarted" -ForegroundColor Green
+
     Write-Host "  URL: https://$appName.azurewebsites.net" -ForegroundColor Cyan
 } catch {
     Write-Host "  ⚠️  Deployment may have timed out, but app might still be starting" -ForegroundColor Yellow
@@ -1189,6 +1237,74 @@ try {
 # Clean up
 Remove-Item "deploy.zip" -Force -ErrorAction SilentlyContinue
 Pop-Location
+
+# ============================================================================
+# STEP 13: Deploy Fluent UI Frontend to Static Web App
+# ============================================================================
+
+Write-Host "`n🌐 Step 13/13: Deploying Fluent UI Frontend to Static Web App..." -ForegroundColor Cyan
+
+# Get Static Web App deployment token
+$swaName = "smart-agents-demo-ui"
+$swaDeploymentToken = az staticwebapp secrets list `
+    --name $swaName `
+    --resource-group $ResourceGroup `
+    --query "properties.apiKey" -o tsv 2>$null
+
+if ($swaDeploymentToken) {
+    Write-Host "  Static Web App: $swaName" -ForegroundColor Gray
+
+    # Update frontend .env.production with correct backend URL
+    $frontendEnvPath = Join-Path $PSScriptRoot "..\demos-ui\frontend\.env.production"
+    $backendUrl = "https://$appName.azurewebsites.net"
+
+    Write-Host "  Configuring frontend to call backend: $backendUrl" -ForegroundColor Gray
+    @"
+# Production Environment - Backend deployed to Azure App Service
+# Backend URL: $backendUrl
+VITE_API_BASE_URL=$backendUrl
+VITE_RAG_API_BASE_URL=$backendUrl
+"@ | Out-File -FilePath $frontendEnvPath -Encoding utf8 -Force
+
+    # Build frontend
+    Write-Host "  Building Fluent UI React frontend..." -ForegroundColor Gray
+    Push-Location "$PSScriptRoot\..\demos-ui\frontend"
+
+    npm install --silent 2>&1 | Out-Null
+    npm run build 2>&1 | Out-Null
+
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  ✅ Frontend built successfully" -ForegroundColor Green
+
+        # Deploy to Static Web App using SWA CLI
+        Write-Host "  Deploying to Static Web App (this may take 1-2 minutes)..." -ForegroundColor Gray
+
+        try {
+            npx @azure/static-web-apps-cli deploy ./dist `
+                --deployment-token $swaDeploymentToken `
+                --env production 2>&1 | Out-Null
+
+            # Get SWA URL
+            $swaUrl = az staticwebapp show `
+                --name $swaName `
+                --resource-group $ResourceGroup `
+                --query "defaultHostname" -o tsv
+
+            Write-Host "  ✅ Frontend deployed successfully" -ForegroundColor Green
+            Write-Host "  URL: https://$swaUrl" -ForegroundColor Cyan
+        } catch {
+            Write-Host "  ⚠️  Deployment may have had issues" -ForegroundColor Yellow
+            Write-Host "  You can manually deploy with: npx @azure/static-web-apps-cli deploy ./dist --deployment-token <token>" -ForegroundColor Gray
+        }
+    } else {
+        Write-Host "  ❌ Frontend build failed" -ForegroundColor Red
+    }
+
+    Pop-Location
+} else {
+    Write-Host "  ⚠️  Static Web App not found - skipping frontend deployment" -ForegroundColor Yellow
+    Write-Host "  The App Service backend at https://$appName.azurewebsites.net can still serve the demos" -ForegroundColor Gray
+}
 
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Green
 Write-Host "║  Deployment Complete - System Ready!                       ║" -ForegroundColor Green
