@@ -5,6 +5,7 @@ app-settings.json
 *.tmp
 *.bak
 *.zip
+deploy-staging/
 .github/copilot-instructions.md
 
 
@@ -89,3 +90,4 @@ demos/03-agent-with-tools/agent/post-restart/LogFiles/
 docs/EMBEDDINGS-EXPLAINED.md
 docs/SEARCH-TECHNOLOGIES-EXPLAINED.md
 docs/WEBHOOK-MANAGEMENT.md
+DEPLOYMENT-AUTOMATION.md
