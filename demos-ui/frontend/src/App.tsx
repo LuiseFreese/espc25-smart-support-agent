@@ -2377,7 +2377,7 @@ async function faqAgent(question: string): Promise<string> {
       )}
 
       <div className={styles.footer}>
-        Made with ❤️ by Luise Freese
+        Made with 💖 by <a href="https://m365princess.com" target="_blank" rel="noopener noreferrer" style={{color: 'inherit', textDecoration: 'underline'}}>Luise Freese</a>
       </div>
     </div>
   );
