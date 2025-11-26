@@ -23,10 +23,22 @@ function getClient() {
     });
 }
 
-export async function mergeResults(question: string, hits: SearchHit[]): Promise<string> {
+export interface MergeResult {
+    answer: string;
+    usage: {
+        prompt: number;
+        completion: number;
+        total: number;
+    };
+}
+
+export async function mergeResults(question: string, hits: SearchHit[]): Promise<MergeResult> {
     const client = getClient();
     if (hits.length === 0) {
-        return "I couldn't find any relevant information in the knowledge base to answer your question.";
+        return {
+            answer: "I couldn't find any relevant information in the knowledge base to answer your question.",
+            usage: { prompt: 0, completion: 0, total: 0 }
+        };
     }
 
     // Build numbered passage list
@@ -64,5 +76,12 @@ Answer the question using only these passages. Include citations.`;
         max_completion_tokens: 500
     });
 
-    return response.choices[0]?.message?.content || 'Unable to generate answer.';
+    const answer = response.choices[0]?.message?.content || 'Unable to generate answer.';
+    const usage = {
+        prompt: response.usage?.prompt_tokens || 0,
+        completion: response.usage?.completion_tokens || 0,
+        total: response.usage?.total_tokens || 0
+    };
+
+    return { answer, usage };
 }

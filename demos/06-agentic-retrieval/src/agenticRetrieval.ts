@@ -85,13 +85,13 @@ async function main() {
 
     // Step 3: Merge Results
     console.log('💭 Generating final answer...');
-    const finalAnswer = await mergeResults(question, searchHits);
+    const mergeResult = await mergeResults(question, searchHits);
     console.log('✓ Answer ready\n');
 
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log('📋 FINAL ANSWER:');
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
-    console.log(finalAnswer);
+    console.log(mergeResult.answer);
     console.log();
 }
 
