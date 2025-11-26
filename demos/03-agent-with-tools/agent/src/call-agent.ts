@@ -10,13 +10,20 @@ const OPENAI_ENDPOINT = process.env.AZURE_OPENAI_ENDPOINT!;
 const OPENAI_API_KEY = process.env.AZURE_OPENAI_API_KEY;
 const OPENAI_DEPLOYMENT = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-1-chat';
 const OPENAI_API_VERSION = process.env.AZURE_OPENAI_API_VERSION || '2024-08-01-preview';
-const FUNCTION_BASE_URL = process.env.AZURE_FUNCTION_APP_URL || 'https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api';
+const FUNCTION_BASE_URL = process.env.AZURE_FUNCTION_APP_URL;
 const USE_MANAGED_IDENTITY = process.env.USE_MANAGED_IDENTITY === 'true';
 
 // Debug: Check if endpoint is loaded
 if (!OPENAI_ENDPOINT) {
   console.error('❌ AZURE_OPENAI_ENDPOINT not found in environment variables');
   console.error('   Check .env file at:', path.join(__dirname, '../../../.env'));
+  process.exit(1);
+}
+
+if (!FUNCTION_BASE_URL) {
+  console.error('❌ AZURE_FUNCTION_APP_URL not found in environment variables');
+  console.error('   This is required for Demo 03 tools (getOrderStatus, createTicket)');
+  console.error('   Set AZURE_FUNCTION_APP_URL=https://func-agents-<uniqueid>.azurewebsites.net/api');
   process.exit(1);
 }
 
@@ -146,7 +153,7 @@ async function executeToolCall(toolCall: ToolCall): Promise<string> {
   let result: any;
 
   if (name === 'getOrderStatus') {
-    const response = await fetch(`${FUNCTION_BASE_URL}/GetOrderStatus?orderId=${args.orderId}`);
+    const response = await fetch(`${FUNCTION_BASE_URL}/getorderstatus?orderId=${args.orderId}`);
 
     if (!response.ok) {
       return JSON.stringify({
@@ -157,7 +164,7 @@ async function executeToolCall(toolCall: ToolCall): Promise<string> {
 
     result = await response.json();
   } else if (name === 'createTicket') {
-    const response = await fetch(`${FUNCTION_BASE_URL}/CreateTicket`, {
+    const response = await fetch(`${FUNCTION_BASE_URL}/createticket`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(args),
@@ -249,7 +256,7 @@ Be concise and professional in your responses.`,
       });
 
       console.log('✅ Assistant:', assistantMessage.content);
-      
+
       // Output JSON for backend parsing (usage will be displayed in UI)
       const result = {
         response: assistantMessage.content,
@@ -260,7 +267,7 @@ Be concise and professional in your responses.`,
         }
       };
       console.log('\n[JSON_OUTPUT]' + JSON.stringify(result) + '[/JSON_OUTPUT]');
-      
+
       return assistantMessage.content;
     }
 
