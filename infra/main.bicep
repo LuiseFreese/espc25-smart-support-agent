@@ -42,6 +42,7 @@ var openAIName = 'oai-agents-${resourceSuffix}'
 var aiHubName = 'aihub-agents-${resourceSuffix}'
 var aiProjectName = 'aiproject-agents-${resourceSuffix}'
 var communicationServicesName = 'comm-agents-${resourceSuffix}'
+var staticWebAppName = 'smart-agents-demo-ui'
 
 // Resource Group
 resource resourceGroup 'Microsoft.Resources/resourceGroups@2023-07-01' = {
@@ -207,6 +208,17 @@ module communicationServices 'modules/communication-services.bicep' = {
   }
 }
 
+// Static Web App for frontend demos UI
+module staticWebApp 'modules/static-web-app.bicep' = {
+  name: 'staticWebAppDeployment'
+  scope: resourceGroup
+  params: {
+    name: staticWebAppName
+    location: 'westeurope'
+    sku: 'Free'
+  }
+}
+
 // Role Assignments - Grant Function Apps Managed Identity access to resources
 module roleAssignments 'modules/role-assignments.bicep' = {
   name: 'roleAssignmentsDeployment'
@@ -261,3 +273,6 @@ output aiProjectId string = aiProject.outputs.id
 output communicationServicesName string = communicationServices.outputs.communicationServicesName
 output communicationServicesSenderAddress string = communicationServices.outputs.senderAddress
 output communicationServicesConnectionString string = communicationServices.outputs.connectionString
+output staticWebAppName string = staticWebApp.outputs.staticWebAppName
+output staticWebAppUrl string = staticWebApp.outputs.defaultHostname
+output staticWebAppDeploymentToken string = staticWebApp.outputs.deploymentToken
