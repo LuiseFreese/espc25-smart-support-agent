@@ -63,14 +63,14 @@ async function createSearchIndex(): Promise<void> {
         },
       ],
     },
-    semanticSearch: {
-      defaultConfigurationName: 'semantic-config',
+    semantic: {
+      defaultConfiguration: 'semantic-config',
       configurations: [
         {
           name: 'semantic-config',
           prioritizedFields: {
-            titleField: { fieldName: 'title' },
-            contentFields: [{ fieldName: 'content' }],
+            titleField: 'title',
+            contentFields: ['content'],
           },
         },
       ],
@@ -225,9 +225,20 @@ async function main() {
     process.exit(1);
   }
 
-  // Create or update search index
-  console.log('📋 Creating search index...');
-  await createSearchIndex();
+  // Skip index creation if index already exists
+  console.log('📋 Checking search index...');
+  try {
+    const indexClient = new SearchIndexClient(SEARCH_ENDPOINT, new AzureKeyCredential(SEARCH_API_KEY));
+    await indexClient.getIndex(SEARCH_INDEX);
+    console.log(`✅ Index '${SEARCH_INDEX}' already exists, skipping creation`);
+  } catch (error: any) {
+    if (error.statusCode === 404) {
+      console.log('📋 Creating search index...');
+      await createSearchIndex();
+    } else {
+      throw error;
+    }
+  }
 
   console.log(`📂 Reading documents from: ${contentDir}`);
   const documents = readMarkdownFiles(contentDir);
