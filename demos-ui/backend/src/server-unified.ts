@@ -86,7 +86,9 @@ const upload = multer({
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../public')));
+
+// Serve built Fluent UI React app (from frontend/dist)
+app.use(express.static(path.join(__dirname, '../frontend-dist')));
 
 // Optional upload middleware - only processes multipart requests
 const optionalUpload = (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -97,9 +99,9 @@ const optionalUpload = (req: express.Request, res: express.Response, next: expre
     }
 };
 
-// Serve Fluent UI version by default
+// Serve Fluent UI React app by default
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public/index.html'));
+    res.sendFile(path.join(__dirname, '../frontend-dist/index.html'));
 });
 
 // Serve unified demos page (Demo 02 + 06 + 07)
@@ -113,7 +115,7 @@ app.post('/api/simple-rag', optionalUpload, async (req, res) => {
     try {
         // Rate limit check
         if (!checkRateLimit()) {
-            res.status(429).json({ 
+            res.status(429).json({
                 error: 'Rate limit exceeded. Please wait a minute before trying again.',
                 hint: 'You are hitting the Azure OpenAI quota limit. Wait 60 seconds or request a quota increase.'
             });
@@ -142,7 +144,7 @@ app.post('/api/simple-rag', optionalUpload, async (req, res) => {
         // If image provided, analyze it first with GPT-4 Vision
         if (imageFile) {
             console.log('🖼️ Image uploaded:', imageFile.originalname, `(${imageFile.size} bytes)`);
-            
+
             const visionDeployment = process.env.AZURE_OPENAI_DEPLOYMENT_VISION || process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-1-chat';
             const base64Image = imageFile.buffer.toString('base64');
             const dataUrl = `data:${imageFile.mimetype};base64,${base64Image}`;
@@ -180,12 +182,12 @@ app.post('/api/simple-rag', optionalUpload, async (req, res) => {
 
             const visionData = await visionResponse.json();
             visualAnalysis = visionData.choices[0].message.content;
-            
+
             // Log token usage
             if (visionData.usage) {
                 console.log(`📊 Vision API tokens: prompt=${visionData.usage.prompt_tokens}, completion=${visionData.usage.completion_tokens}, total=${visionData.usage.total_tokens}`);
             }
-            
+
             console.log('👁️ Vision analysis completed');
             baseConfidence = 0.75; // Higher base confidence with visual context
         }
@@ -214,7 +216,7 @@ app.post('/api/simple-rag', optionalUpload, async (req, res) => {
         }
 
         const data = await response.json();
-        
+
         // Add visual insights if image was analyzed
         if (visualAnalysis) {
             data.visualInsights = visualAnalysis;
@@ -338,19 +340,19 @@ app.post('/api/agent-tools', async (req, res) => {
 
         // Try multiple paths for Demo 03 (local development vs Azure deployment)
         const fs = await import('fs');
-        
+
         // Azure deployment path (relative to dist/server-unified.js)
         let demo03Path = path.join(__dirname, '../demos/03-agent-with-tools/agent');
         let scriptPath = path.join(demo03Path, 'dist', 'call-agent.js');
         console.log(`[Demo 03] Trying Azure path: ${scriptPath}`);
-        
+
         // If not found, try local development path
         if (!fs.existsSync(scriptPath)) {
             demo03Path = path.join(__dirname, '../../../demos/03-agent-with-tools/agent');
             scriptPath = path.join(demo03Path, 'dist', 'call-agent.js');
             console.log(`[Demo 03] Trying local path: ${scriptPath}`);
         }
-        
+
         // Check if script exists
         if (!fs.existsSync(scriptPath)) {
             console.log('⚠️  Demo 03 not available - script not found');
@@ -452,7 +454,7 @@ app.post('/api/agent-tools', async (req, res) => {
             // Extract usage from JSON output
             const jsonMatch = output.match(/\[JSON_OUTPUT\](.+?)\[\/JSON_OUTPUT\]/);
             let usage: { prompt: number; completion: number; total: number } | undefined;
-            
+
             if (jsonMatch) {
                 try {
                     const jsonData = JSON.parse(jsonMatch[1]);
@@ -545,7 +547,7 @@ app.post('/api/agentic-search', async (req, res) => {
             totalUsage.total += mergeResult.usage.total;
             console.log('[Demo 06] Generated answer:', mergeResult.answer.substring(0, 100) + '...');
             res.write(JSON.stringify({ type: 'answer', data: mergeResult.answer }) + '\n');
-            
+
             // Send token usage (always, even on partial completion)
             res.write(JSON.stringify({ type: 'usage', data: totalUsage }) + '\n');
 
@@ -558,12 +560,12 @@ app.post('/api/agentic-search', async (req, res) => {
                 res.write(JSON.stringify({ type: 'usage', data: totalUsage }) + '\n');
             }
             // Send error message
-            res.write(JSON.stringify({ 
-                type: 'error', 
-                data: { 
+            res.write(JSON.stringify({
+                type: 'error',
+                data: {
                     message: innerError instanceof Error ? innerError.message : String(innerError),
                     hint: 'Azure OpenAI quota exhausted. Your deployment has a tokens-per-minute (TPM) limit. Wait 60+ seconds or request a quota increase in Azure Portal.'
-                } 
+                }
             }) + '\n');
             res.end();
             console.error('[Demo 06] Error during processing:', innerError);
@@ -586,7 +588,7 @@ app.post('/api/multi-agent', async (req, res) => {
     try {
         // Check if Demo 07 is available
         if (!runMultiAgentOrchestrator) {
-            res.status(503).json({ 
+            res.status(503).json({
                 error: 'Demo 07 (Multi-Agent Orchestration) is not available in this deployment',
                 hint: 'This demo requires the full repository context and runs best locally'
             });
@@ -602,9 +604,9 @@ app.post('/api/multi-agent', async (req, res) => {
 
         // Call Demo 07 orchestrator directly (no spawn - much faster!)
         console.log('[Demo 07] Running multi-agent orchestrator for:', question);
-        
+
         const result = await runMultiAgentOrchestrator(question);
-        
+
         console.log('[Demo 07] Completed:', {
             type: result.triage.type,
             agents: result.agents.join(' → '),
@@ -830,9 +832,9 @@ app.post('/api/multimodal-rag', upload.single('image'), async (req, res) => {
         if (!visionResponse.ok) {
             const errorText = await visionResponse.text();
             console.error('Vision API error:', errorText);
-            res.status(500).json({ 
+            res.status(500).json({
                 error: 'Vision analysis failed',
-                details: errorText 
+                details: errorText
             });
             return;
         }
@@ -850,8 +852,8 @@ app.post('/api/multimodal-rag', upload.single('image'), async (req, res) => {
             const ragEndpoint = process.env.RAG_ENDPOINT;
             const ragApiKey = process.env.RAG_API_KEY;
 
-            console.log('RAG Config:', { 
-                hasEndpoint: !!ragEndpoint, 
+            console.log('RAG Config:', {
+                hasEndpoint: !!ragEndpoint,
                 hasApiKey: !!ragApiKey,
                 endpoint: ragEndpoint ? ragEndpoint.substring(0, 30) + '...' : 'not set'
             });
@@ -861,7 +863,7 @@ app.post('/api/multimodal-rag', upload.single('image'), async (req, res) => {
                 // Try user question first (more targeted), fallback to visual analysis
                 const searchQuery = question || visualAnalysis.split('.')[0];
                 console.log('RAG search query:', searchQuery);
-                
+
                 const ragResponse = await fetch(ragEndpoint, {
                     method: 'POST',
                     headers: {
@@ -874,7 +876,7 @@ app.post('/api/multimodal-rag', upload.single('image'), async (req, res) => {
                 if (ragResponse.ok) {
                     const ragData = await ragResponse.json();
                     console.log('RAG response:', JSON.stringify(ragData).substring(0, 200));
-                    
+
                     // RAG endpoint returns 'sources' array and 'answer', not 'passages'
                     // Convert sources to passage format for consistency
                     if (ragData.sources && ragData.sources.length > 0) {
@@ -886,14 +888,14 @@ app.post('/api/multimodal-rag', upload.single('image'), async (req, res) => {
                         kbContext = [];
                     }
                     console.log('KB articles found:', kbContext.length);
-                    
+
                     // If KB context found, add citations to the visual analysis
                     if (kbContext.length > 0) {
                         confidence = Math.min(0.90, confidence + 0.15);
-                        
+
                         // Add inline citations to the answer
                         synthesizedAnswer = visualAnalysis;
-                        
+
                         // Append citation references
                         synthesizedAnswer += '\n\n**References:**';
                         kbContext.forEach((passage: any, index: number) => {
@@ -923,9 +925,9 @@ app.post('/api/multimodal-rag', upload.single('image'), async (req, res) => {
         });
     } catch (error) {
         console.error('Multi-modal RAG error:', error);
-        res.status(500).json({ 
+        res.status(500).json({
             error: 'Failed to process image',
-            details: error instanceof Error ? error.message : 'Unknown error' 
+            details: error instanceof Error ? error.message : 'Unknown error'
         });
     }
 });
