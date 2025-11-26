@@ -1137,6 +1137,21 @@ Return JSON: {"category": "...", "priority": "...", "reasoning": "..."}\`
                     </span>
                   )}
                 </div>
+                {/* Show flux capacitor GIF when answer mentions it */}
+                {result02.answer.toLowerCase().includes('time flux capacitor') && (
+                  <div style={{ marginTop: '16px', textAlign: 'center' }}>
+                    <img 
+                      src="https://media.tenor.com/RAne5FJaqooAAAAM/back-to-the-future-movie.gif" 
+                      alt="Flux Capacitor" 
+                      style={{ 
+                        maxWidth: '100%', 
+                        maxHeight: '300px',
+                        borderRadius: '8px',
+                        boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
+                      }} 
+                    />
+                  </div>
+                )}
               </div>
             )}
 
