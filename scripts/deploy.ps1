@@ -1,5 +1,5 @@
 # Complete Deployment Script
-# Deploys entire Microsoft Foundry Smart Support Agent system from scratch
+# Deploys entire Smart Support Agent system from scratch
 # Works in ANY tenant without manual intervention
 # Duration: ~60-75 minutes (includes infrastructure, functions, knowledge base, demos UI)
 # Usage: .\scripts\deploy.ps1 -SubscriptionId <sub-id> -SupportEmail "support@yourdomain.com"
@@ -45,12 +45,12 @@ function Invoke-WithRetry {
 }
 
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║  Microsoft Foundry Smart Support Agent - Full Deployment  ║" -ForegroundColor Cyan
+Write-Host "║  Azure Smart Support Agent - Full Deployment  ║" -ForegroundColor Cyan
 Write-Host "║  Estimated Duration: 60-75 minutes                         ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
 
 # Force fresh login to ensure authentication
-Write-Host "[0/13] Ensuring fresh Azure authentication..." -ForegroundColor Cyan
+Write-Host "[0/12] Ensuring fresh Azure authentication..." -ForegroundColor Cyan
 try {
     az logout 2>$null
     Write-Host "  Logged out from previous session" -ForegroundColor Gray
@@ -73,7 +73,7 @@ Write-Host "  Resource Group: $ResourceGroup" -ForegroundColor Gray
 Write-Host "  Support Email: $SupportEmail`n" -ForegroundColor Gray
 
 # Validate prerequisites
-Write-Host "[1/13] Validating prerequisites..." -ForegroundColor Yellow
+Write-Host "[1/12] Validating prerequisites..." -ForegroundColor Yellow
 
 # Check Azure CLI
 try {
@@ -103,7 +103,7 @@ try {
 }
 
 # Set Azure subscription
-Write-Host "`n[2/13] Setting Azure subscription..." -ForegroundColor Yellow
+Write-Host "`n[2/12] Setting Azure subscription..." -ForegroundColor Yellow
 az account set --subscription $SubscriptionId
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Failed to set subscription. Check subscription ID and permissions." -ForegroundColor Red
@@ -113,7 +113,7 @@ $tenantId = az account show --query "tenantId" -o tsv
 Write-Host "✓ Subscription set (Tenant: $tenantId)" -ForegroundColor Green
 
 # Purge soft-deleted Cognitive Services resources
-Write-Host "`n[3/13] Checking for soft-deleted resources..." -ForegroundColor Yellow
+Write-Host "`n[3/12] Checking for soft-deleted resources..." -ForegroundColor Yellow
 $deletedVaults = $null
 $deletedAccounts = $null
 
@@ -168,7 +168,7 @@ try {
 }
 
 # Deploy Bicep infrastructure
-Write-Host "`n[4/13] Deploying Azure infrastructure (10-15 min)..." -ForegroundColor Yellow
+Write-Host "`n[4/12] Deploying Azure infrastructure (10-15 min)..." -ForegroundColor Yellow
 $infraPath = Join-Path $PSScriptRoot "..\infra"
 Push-Location $infraPath
 
@@ -298,7 +298,7 @@ if ($functionAppName) {
 }
 
 # Link Communication Services domain
-Write-Host "`n[5/13] Configuring Communication Services..." -ForegroundColor Yellow
+Write-Host "`n[5/12] Configuring Communication Services..." -ForegroundColor Yellow
 
 $commServicesName = az resource list `
     --resource-group $ResourceGroup `
@@ -385,6 +385,17 @@ $openaiName = az cognitiveservices account list --resource-group $ResourceGroup 
 $openaiKey = az cognitiveservices account keys list --name $openaiName --resource-group $ResourceGroup --query "key1" -o tsv
 $openaiEndpoint = "https://$openaiName.openai.azure.com/"
 
+$speechName = az cognitiveservices account list --resource-group $ResourceGroup --query "[?kind=='SpeechServices'].name" -o tsv
+$speechKey = ""
+$speechRegion = ""
+if ($speechName) {
+    $speechKey = az cognitiveservices account keys list --name $speechName --resource-group $ResourceGroup --query "key1" -o tsv
+    $speechRegion = az cognitiveservices account show --name $speechName --resource-group $ResourceGroup --query "location" -o tsv
+    Write-Host "  ✓ Speech Services credentials retrieved: $speechName ($speechRegion)" -ForegroundColor Green
+} else {
+    Write-Host "  ⚠️  Speech Services not found - voice features will not work" -ForegroundColor Yellow
+}
+
 # Get function app names
 $funcRag = az functionapp list --resource-group $ResourceGroup --query "[?contains(name, 'func-rag')].name" -o tsv | Select-Object -First 1
 $funcAgents = az functionapp list --resource-group $ResourceGroup --query "[?contains(name, 'func-agents')].name" -o tsv | Select-Object -First 1
@@ -406,6 +417,10 @@ AZURE_OPENAI_API_KEY=$openaiKey
 AZURE_OPENAI_DEPLOYMENT=gpt-5-1-chat
 AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-3-large
 AZURE_OPENAI_API_VERSION=2024-08-01-preview
+
+# Azure Speech Services (for voice integration)
+AZURE_SPEECH_KEY=$speechKey
+AZURE_SPEECH_REGION=$speechRegion
 
 # Function Apps
 RAG_FUNCTION_URL=https://$funcRag.azurewebsites.net
@@ -480,7 +495,7 @@ Write-Host "  ✓ Demo 07 .env file configured" -ForegroundColor Green
 
 # Deploy Function Apps (Demo 02 RAG + Demo 04 Agents)
 # Deploy Function Apps
-Write-Host "`n[6/13] Deploying Function code...\" -ForegroundColor Yellow
+Write-Host "`n[6/12] Deploying Function code...\" -ForegroundColor Yellow
 
 # Get both function apps
 $funcAgents = az functionapp list `
@@ -763,7 +778,7 @@ if (-not $storageAccountName) {
 }
 
 # Setup Microsoft Graph Webhook
-Write-Host "`n[7/13] Setting up Microsoft Graph webhook..." -ForegroundColor Yellow
+Write-Host "`n[7/12] Setting up Microsoft Graph webhook..." -ForegroundColor Yellow
 $setupScript = Join-Path $PSScriptRoot "setup-graph-webhook.ps1"
 
 if (Test-Path $setupScript) {
@@ -784,7 +799,7 @@ if (Test-Path $setupScript) {
 }
 
 # Ingest Knowledge Base (moved here to give OpenAI endpoints maximum time to be ready)
-Write-Host "`n[8/13] Ingesting knowledge base documents..." -ForegroundColor Yellow
+Write-Host "`n[8/12] Ingesting knowledge base documents..." -ForegroundColor Yellow
 
 Write-Host "  Search: $searchName" -ForegroundColor Gray
 Write-Host "  OpenAI: $openaiName" -ForegroundColor Gray
@@ -896,7 +911,7 @@ if (-not $deploymentsReady) {
 }
 
 # Verify Deployment
-Write-Host "`n[9/13] Verifying deployment..." -ForegroundColor Yellow
+Write-Host "`n[9/12] Verifying deployment..." -ForegroundColor Yellow
 
 # Test anonymous endpoints
 Write-Host "  Testing anonymous endpoints..." -ForegroundColor Cyan
@@ -985,8 +1000,8 @@ Write-Host "  • Session guide: docs/SESSION-STORYLINE.md" -ForegroundColor Whi
 Write-Host "  • Technical reference: docs/DEMO-OVERVIEW.md" -ForegroundColor White
 Write-Host "  • Architecture: docs/AUTHENTICATION-ARCHITECTURE.md`n" -ForegroundColor White
 
-# [10/13] Final Step: Grant Admin Consent (Interactive)
-Write-Host "`n[10/13] Final Configuration: Admin Consent Required" -ForegroundColor Yellow
+# [10/12] Final Step: Grant Admin Consent (Interactive)
+Write-Host "`n[10/12] Final Configuration: Admin Consent Required" -ForegroundColor Yellow
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
 Write-Host "║  Grant Admin Consent (Global Administrator Required)      ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
@@ -1077,238 +1092,180 @@ if ($graphAppId) {
 }
 
 # ============================================================================
-# STEP 12: Deploy Demos UI Backend (Optional)
+# STEP 11: Build and Deploy Container App (Demos UI with FFmpeg for voice)
 # ============================================================================
 
-Write-Host "`n[11/13] Deploying Demos UI Backend to App Service..." -ForegroundColor Cyan
+Write-Host "`n[11/12] Building and deploying Container App (with FFmpeg for voice)..." -ForegroundColor Cyan
 
-# Check if App Service Plan exists
-$appServicePlan = az appservice plan list --resource-group $ResourceGroup --query "[?name=='asp-demos-backend'].name" -o tsv 2>$null
+# Check if Docker is installed and running
+Write-Host "  Checking Docker status..." -ForegroundColor Gray
+$dockerAvailable = $false
 
-if (-not $appServicePlan) {
-    Write-Host "  Creating App Service Plan (B1)..." -ForegroundColor Gray
-    az appservice plan create `
-        --name "asp-demos-backend" `
-        --resource-group $ResourceGroup `
-        --sku B1 `
-        --is-linux `
-        --location $Location | Out-Null
-    Write-Host "  ✅ App Service Plan created" -ForegroundColor Green
-} else {
-    Write-Host "  ℹ️  App Service Plan already exists" -ForegroundColor Gray
-}
-
-# Create Web App
-$appName = "app-demos-backend-$uniqueId"
-$existingApp = az webapp list --resource-group $ResourceGroup --query "[?name=='$appName'].name" -o tsv 2>$null
-
-if (-not $existingApp) {
-    Write-Host "  Creating Web App: $appName..." -ForegroundColor Gray
-    az webapp create `
-        --name $appName `
-        --resource-group $ResourceGroup `
-        --plan "asp-demos-backend" `
-        --runtime "NODE:20-lts" | Out-Null
-    Write-Host "  ✅ Web App created" -ForegroundColor Green
-} else {
-    Write-Host "  ℹ️  Web App already exists" -ForegroundColor Gray
-}
-
-# Enable Managed Identity
-Write-Host "  Enabling Managed Identity..." -ForegroundColor Gray
-az webapp identity assign --name $appName --resource-group $ResourceGroup | Out-Null
-
-# Get the Managed Identity principal ID
-$appPrincipalId = az webapp identity show --name $appName --resource-group $ResourceGroup --query "principalId" -o tsv
-
-# Grant Key Vault access
-Write-Host "  Granting Key Vault access..." -ForegroundColor Gray
-az role assignment create `
-    --role "Key Vault Secrets User" `
-    --assignee $appPrincipalId `
-    --scope "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.KeyVault/vaults/$keyVaultName" | Out-Null
-
-# Configure app settings with ALL required environment variables for demos
-Write-Host "  Configuring environment variables (OpenAI, Search, Storage, RAG)..." -ForegroundColor Gray
-
-az webapp config appsettings set `
-    --name $appName `
-    --resource-group $ResourceGroup `
-    --settings `
-        "AZURE_OPENAI_ENDPOINT=$openaiEndpoint" `
-        "AZURE_OPENAI_API_KEY=$openaiKey" `
-        "AZURE_OPENAI_DEPLOYMENT=gpt-5-1-chat" `
-        "AZURE_AI_SEARCH_ENDPOINT=$searchEndpoint" `
-        "AZURE_AI_SEARCH_API_KEY=$searchKey" `
-        "AZURE_AI_SEARCH_INDEX=kb-support" `
-        "RAG_ENDPOINT=$ragEndpoint" `
-        "RAG_API_KEY=$ragFunctionKey" `
-        "AZURE_FUNCTION_APP_URL=https://$funcAgents.azurewebsites.net/api" `
-        "STORAGE_ACCOUNT_NAME=$storageAccountName" `
-        "STORAGE_ACCOUNT_KEY=$storageKey" `
-        "PORT=8080" `
-        "WEBSITE_NODE_DEFAULT_VERSION=~20" | Out-Null
-
-Write-Host "  ✅ App settings configured (Demo 02, 03, 07 ready)" -ForegroundColor Green
-
-# Set startup command
-az webapp config set `
-    --name $appName `
-    --resource-group $ResourceGroup `
-    --startup-file "node dist/server-unified.js" | Out-Null
-
-# Build and deploy backend
-Write-Host "  Building backend..." -ForegroundColor Gray
-Push-Location "$PSScriptRoot\..\demos-ui\backend"
-npm install --silent 2>&1 | Out-Null
-npm run build --silent 2>&1 | Out-Null
-Pop-Location
-
-# Build Demo 03 and Demo 07
-Write-Host "  Building Demo 03 (Agent with Tools)..." -ForegroundColor Gray
-Push-Location "$PSScriptRoot\..\demos\03-agent-with-tools\agent"
-npm install --silent 2>&1 | Out-Null
-npm run build --silent 2>&1 | Out-Null
-Pop-Location
-
-Write-Host "  Building Demo 07 (Multi-Agent)..." -ForegroundColor Gray
-Push-Location "$PSScriptRoot\..\demos\07-multi-agent-orchestration"
-npm install --silent 2>&1 | Out-Null
-npm run build --silent 2>&1 | Out-Null
-Pop-Location
-
-# Create deployment package with demos
-Write-Host "  Creating deployment package with demos..." -ForegroundColor Gray
-Push-Location "$PSScriptRoot\..\demos-ui\backend"
-if (Test-Path "deploy.zip") { Remove-Item "deploy.zip" -Force }
-
-# Create a temporary staging directory
-$stagingDir = "deploy-staging"
-if (Test-Path $stagingDir) { Remove-Item $stagingDir -Recurse -Force }
-New-Item -ItemType Directory -Path $stagingDir | Out-Null
-
-# Copy backend files
-Copy-Item -Path "dist" -Destination "$stagingDir\dist" -Recurse
-Copy-Item -Path "node_modules" -Destination "$stagingDir\node_modules" -Recurse
-Copy-Item -Path "package.json" -Destination "$stagingDir\package.json"
-
-# Copy frontend public assets (needed for HTML pages and static files)
-Copy-Item -Path "..\frontend\public" -Destination "$stagingDir\public" -Recurse
-Copy-Item -Path "..\frontend\dist" -Destination "$stagingDir\frontend-dist" -Recurse
-
-# Copy Demo 03 (with node_modules - needed for spawned process)
-$demo03Path = "$stagingDir\demos\03-agent-with-tools\agent"
-New-Item -ItemType Directory -Path $demo03Path -Force | Out-Null
-Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\dist" -Destination "$demo03Path\dist" -Recurse
-Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\node_modules" -Destination "$demo03Path\node_modules" -Recurse
-Copy-Item -Path "..\..\demos\03-agent-with-tools\agent\package.json" -Destination "$demo03Path\package.json"
-
-# Copy Demo 07 (with node_modules - needed for import)
-$demo07Path = "$stagingDir\demos\07-multi-agent-orchestration"
-New-Item -ItemType Directory -Path $demo07Path -Force | Out-Null
-Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\dist" -Destination "$demo07Path\dist" -Recurse
-Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\node_modules" -Destination "$demo07Path\node_modules" -Recurse
-Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\package.json" -Destination "$demo07Path\package.json"
-Copy-Item -Path "..\..\demos\07-multi-agent-orchestration\src" -Destination "$demo07Path\src" -Recurse
-
-# Create zip from staging directory
-Compress-Archive -Path "$stagingDir\*" -DestinationPath deploy.zip -Force
-Remove-Item $stagingDir -Recurse -Force
-
-# Deploy
-Write-Host "  Deploying to Azure (this may take 2-3 minutes)..." -ForegroundColor Gray
 try {
-    az webapp deployment source config-zip `
-        --name $appName `
-        --resource-group $ResourceGroup `
-        --src deploy.zip `
-        --timeout 600 2>&1 | Out-Null
-    Write-Host "  ✅ Backend deployed successfully" -ForegroundColor Green
-
-    # Restart to ensure environment variables are loaded
-    Write-Host "  Restarting App Service to load environment variables..." -ForegroundColor Gray
-    az webapp restart --name $appName --resource-group $ResourceGroup 2>&1 | Out-Null
-    Write-Host "  ✅ App Service restarted" -ForegroundColor Green
-
-    Write-Host "  URL: https://$appName.azurewebsites.net" -ForegroundColor Cyan
+    # Test if Docker daemon is running (not just installed)
+    $dockerTest = docker info 2>&1
+    if ($LASTEXITCODE -eq 0) {
+        $dockerAvailable = $true
+        Write-Host "  ✓ Docker is running" -ForegroundColor Green
+    } else {
+        Write-Host "  ❌ Docker is installed but not running" -ForegroundColor Red
+        Write-Host "     Please start Docker Desktop and wait for it to fully start" -ForegroundColor Yellow
+        Write-Host "     (Look for the green 'Docker Desktop is running' status)" -ForegroundColor Gray
+    }
 } catch {
-    Write-Host "  ⚠️  Deployment may have timed out, but app might still be starting" -ForegroundColor Yellow
-    Write-Host "  Check status at: https://portal.azure.com" -ForegroundColor Gray
+    Write-Host "  ⚠️  Docker is not installed" -ForegroundColor Yellow
+    Write-Host "     Install Docker Desktop: https://www.docker.com/products/docker-desktop" -ForegroundColor Gray
 }
 
-# Clean up
-Remove-Item "deploy.zip" -Force -ErrorAction SilentlyContinue
+if (-not $dockerAvailable) {
+    Write-Host "`n  Skipping Container App deployment (Docker required for FFmpeg support)" -ForegroundColor Yellow
+    Write-Host "  You can deploy it manually later with:" -ForegroundColor Gray
+    Write-Host "    .\scripts\redeploy-demo02-voice.ps1 -SubscriptionId $SubscriptionId" -ForegroundColor Cyan
+    Write-Host "`n  Note: All other components (Functions, RAG, etc.) will still be deployed`n" -ForegroundColor Gray
+} else {
+
+# Create or use existing Container Registry
+$acrName = "acragents$uniqueId"
+Write-Host "  Checking Container Registry..." -ForegroundColor Gray
+
+$existingAcr = az acr show --name $acrName --resource-group $ResourceGroup --query "name" -o tsv 2>$null
+if (-not $existingAcr) {
+    Write-Host "    Creating Container Registry: $acrName..." -ForegroundColor Gray
+    az acr create `
+        --name $acrName `
+        --resource-group $ResourceGroup `
+        --location $Location `
+        --sku Basic `
+        --admin-enabled true `
+        --output none
+    Write-Host "    ✓ Container Registry created" -ForegroundColor Green
+} else {
+    Write-Host "    ✓ Using existing Container Registry" -ForegroundColor Green
+}
+
+# Build Docker image
+Write-Host "  Building Docker image (includes FFmpeg)..." -ForegroundColor Gray
+Push-Location "$PSScriptRoot\..\demos-ui"
+
+docker build -t demos-ui:latest -f Dockerfile . 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  ❌ Docker build failed" -ForegroundColor Red
+    Pop-Location
+    Write-Host "  Skipping Container App deployment" -ForegroundColor Yellow
+    continue
+}
+
+# Push to Azure Container Registry
+$acrLoginServer = az acr show --name $acrName --resource-group $ResourceGroup --query "loginServer" -o tsv
+docker tag demos-ui:latest "$acrLoginServer/demos-ui:latest"
+
+Write-Host "  Pushing image to Container Registry..." -ForegroundColor Gray
+az acr login --name $acrName --output none
+docker push "$acrLoginServer/demos-ui:latest" 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "  ❌ Docker push failed" -ForegroundColor Red
+    Pop-Location
+    Write-Host "  Skipping Container App deployment" -ForegroundColor Yellow
+    continue
+}
+Write-Host "  ✓ Image pushed to registry" -ForegroundColor Green
+
 Pop-Location
 
-# ============================================================================
-# STEP 13: Deploy Fluent UI Frontend to Static Web App
-# ============================================================================
+# Deploy or update Container App
+$containerAppName = "ca-demos-ui-$uniqueId"
+$existingContainerApp = az containerapp show --name $containerAppName --resource-group $ResourceGroup --query "name" -o tsv 2>$null
 
-Write-Host "`n[12/13] Deploying Fluent UI Frontend to Static Web App..." -ForegroundColor Cyan
+if ($existingContainerApp) {
+    Write-Host "  Updating existing Container App..." -ForegroundColor Gray
 
-# Get Static Web App deployment token
-$swaName = "smart-agents-demo-ui"
-$swaDeploymentToken = az staticwebapp secrets list `
-    --name $swaName `
-    --resource-group $ResourceGroup `
-    --query "properties.apiKey" -o tsv 2>$null
+    az containerapp update `
+        --name $containerAppName `
+        --resource-group $ResourceGroup `
+        --image "$acrLoginServer/demos-ui:latest" `
+        --set-env-vars `
+            "AZURE_OPENAI_ENDPOINT=$openaiEndpoint" `
+            "AZURE_OPENAI_DEPLOYMENT=gpt-5-1-chat" `
+            "AZURE_AI_SEARCH_ENDPOINT=$searchEndpoint" `
+            "AZURE_AI_SEARCH_INDEX=kb-support" `
+            "AZURE_SPEECH_REGION=$speechRegion" `
+            "STORAGE_ACCOUNT_NAME=$storageAccountName" `
+            "RAG_ENDPOINT=$ragEndpoint" `
+            "AZURE_FUNCTION_APP_URL=https://$funcAgents.azurewebsites.net/api" `
+            "PORT=8080" `
+            "NODE_ENV=production" `
+        --output none
 
-if ($swaDeploymentToken) {
-    Write-Host "  Static Web App: $swaName" -ForegroundColor Gray
+    Write-Host "  ✓ Container App updated" -ForegroundColor Green
+} else {
+    Write-Host "  Creating new Container App with Bicep..." -ForegroundColor Gray
 
-    # Update frontend .env.production with correct backend URL
-    $frontendEnvPath = Join-Path $PSScriptRoot "..\demos-ui\frontend\.env.production"
-    $backendUrl = "https://$appName.azurewebsites.net"
-
-    Write-Host "  Configuring frontend to call backend: $backendUrl" -ForegroundColor Gray
-    @"
-# Production Environment - Backend deployed to Azure App Service
-# Backend URL: $backendUrl
-VITE_API_BASE_URL=$backendUrl
-VITE_RAG_API_BASE_URL=$backendUrl
-"@ | Out-File -FilePath $frontendEnvPath -Encoding utf8 -Force
-
-    # Build frontend
-    Write-Host "  Building Fluent UI React frontend..." -ForegroundColor Gray
-    Push-Location "$PSScriptRoot\..\demos-ui\frontend"
-
-    npm install --silent 2>&1 | Out-Null
-    npm run build 2>&1 | Out-Null
+    az deployment group create `
+        --resource-group $ResourceGroup `
+        --template-file "$PSScriptRoot\..\infra\modules\container-app.bicep" `
+        --parameters `
+            uniqueId=$uniqueId `
+            location=$Location `
+            containerRegistryName=$acrName `
+            imageName="demos-ui:latest" `
+            openaiEndpoint=$openaiEndpoint `
+            openaiApiKey=$openaiKey `
+            searchEndpoint=$searchEndpoint `
+            searchApiKey=$searchKey `
+            speechServicesKey=$speechKey `
+            speechServicesRegion=$speechRegion `
+            storageAccountName=$storageAccountName `
+            storageAccountKey=$storageKey `
+            ragEndpoint=$ragEndpoint `
+            ragFunctionKey=$ragFunctionKey `
+            agentsFunctionUrl="https://$funcAgents.azurewebsites.net/api" `
+        --output none
 
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "  ✅ Frontend built successfully" -ForegroundColor Green
+        Write-Host "  ✓ Container App deployed" -ForegroundColor Green
 
-        # Deploy to Static Web App using SWA CLI
-        Write-Host "  Deploying to Static Web App (this may take 1-2 minutes)..." -ForegroundColor Gray
+        # Grant role assignments
+        Write-Host "  Configuring role assignments..." -ForegroundColor Gray
+        Start-Sleep -Seconds 10 # Wait for managed identity
 
-        try {
-            npx @azure/static-web-apps-cli deploy ./dist `
-                --deployment-token $swaDeploymentToken `
-                --env production 2>&1 | Out-Null
+        $containerAppPrincipalId = az containerapp show --name $containerAppName --resource-group $ResourceGroup --query "identity.principalId" -o tsv
 
-            # Get SWA URL
-            $swaUrl = az staticwebapp show `
-                --name $swaName `
-                --resource-group $ResourceGroup `
-                --query "defaultHostname" -o tsv
+        # Grant Cognitive Services OpenAI User role
+        az role assignment create `
+            --role "Cognitive Services OpenAI User" `
+            --assignee $containerAppPrincipalId `
+            --scope "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.CognitiveServices/accounts/$openaiName" `
+            --output none 2>$null
 
-            Write-Host "  ✅ Frontend deployed successfully" -ForegroundColor Green
-            Write-Host "  URL: https://$swaUrl" -ForegroundColor Cyan
-        } catch {
-            Write-Host "  ⚠️  Deployment may have had issues" -ForegroundColor Yellow
-            Write-Host "  You can manually deploy with: npx @azure/static-web-apps-cli deploy ./dist --deployment-token <token>" -ForegroundColor Gray
-        }
+        # Grant Search Index Data Reader role
+        az role assignment create `
+            --role "Search Index Data Reader" `
+            --assignee $containerAppPrincipalId `
+            --scope "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.Search/searchServices/$searchName" `
+            --output none 2>$null
+
+        # Grant Cognitive Services Speech User role
+        az role assignment create `
+            --role "Cognitive Services Speech User" `
+            --assignee $containerAppPrincipalId `
+            --scope "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.CognitiveServices/accounts/$speechName" `
+            --output none 2>$null
+
+        Write-Host "  ✓ Role assignments configured" -ForegroundColor Green
     } else {
-        Write-Host "  ❌ Frontend build failed" -ForegroundColor Red
+        Write-Host "  ❌ Container App deployment failed" -ForegroundColor Red
     }
-
-    Pop-Location
-} else {
-    Write-Host "  ⚠️  Static Web App not found - skipping frontend deployment" -ForegroundColor Yellow
-    Write-Host "  The App Service backend at https://$appName.azurewebsites.net can still serve the demos" -ForegroundColor Gray
 }
 
-Write-Host "`n[13/13] Deployment complete!\" -ForegroundColor Green
+# Get Container App URL
+$containerAppUrl = az containerapp show --name $containerAppName --resource-group $ResourceGroup --query "properties.configuration.ingress.fqdn" -o tsv 2>$null
+if ($containerAppUrl) {
+    Write-Host "  ✓ Demos UI available at: https://$containerAppUrl" -ForegroundColor Cyan
+}
+
+} # End of Docker available check
+
+Write-Host "`n[12/12] Deployment complete!" -ForegroundColor Green
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Green
 Write-Host "║  Deployment Complete - System Ready!                       ║" -ForegroundColor Green
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Green

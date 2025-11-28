@@ -42,7 +42,6 @@ var openAIName = 'oai-agents-${resourceSuffix}'
 var aiHubName = 'aihub-agents-${resourceSuffix}'
 var aiProjectName = 'aiproject-agents-${resourceSuffix}'
 var communicationServicesName = 'comm-agents-${resourceSuffix}'
-var staticWebAppName = 'smart-agents-demo-ui'
 var speechServicesName = 'speech-agents-${resourceSuffix}'
 
 // Resource Group
@@ -226,17 +225,6 @@ module speechServices 'modules/speech-services.bicep' = {
   }
 }
 
-// Static Web App for frontend demos UI
-module staticWebApp 'modules/static-web-app.bicep' = {
-  name: 'staticWebAppDeployment'
-  scope: resourceGroup
-  params: {
-    name: staticWebAppName
-    location: 'westeurope'
-    sku: 'Free'
-  }
-}
-
 // Role Assignments - Grant Function Apps Managed Identity access to resources
 module roleAssignments 'modules/role-assignments.bicep' = {
   name: 'roleAssignmentsDeployment'
@@ -293,9 +281,6 @@ output aiProjectId string = aiProject.outputs.id
 output communicationServicesName string = communicationServices.outputs.communicationServicesName
 output communicationServicesSenderAddress string = communicationServices.outputs.senderAddress
 output communicationServicesConnectionString string = communicationServices.outputs.connectionString
-output staticWebAppName string = staticWebApp.outputs.staticWebAppName
-output staticWebAppUrl string = staticWebApp.outputs.defaultHostname
-output staticWebAppDeploymentToken string = staticWebApp.outputs.deploymentToken
 output speechServicesName string = speechServices.outputs.speechServicesName
 output speechServicesEndpoint string = speechServices.outputs.speechServicesEndpoint
 output speechServicesKey string = speechServices.outputs.speechServicesKey1

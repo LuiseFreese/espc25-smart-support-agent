@@ -1,5 +1,6 @@
 // Demo 02: RAG Search - Knowledge base search with streaming and multimodal support
 
+import { useState } from 'react';
 import {
   Button,
   Input,
@@ -94,6 +95,20 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
     error: voiceError,
   } = useVoiceRecording();
 
+  const [currentAudio, setCurrentAudio] = useState<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  // Handle stopping audio playback
+  const handleStopAudio = () => {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      setIsPlaying(false);
+      setCurrentAudio(null);
+      console.log('⏹️ Audio stopped by user');
+    }
+  };
+
   // Handle voice search
   const handleVoiceSearch = async () => {
     if (isRecording) {
@@ -129,8 +144,42 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
             }
             // If we get an audio response, play it
             if (data.audioUrl) {
+              // Audio URL is relative - just use it directly
+              // Browser will resolve relative to current origin
+              console.log('🔊 Playing audio:', data.audioUrl);
+              
+              // Stop any currently playing audio
+              if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+              }
+              
               const audio = new Audio(data.audioUrl);
-              audio.play().catch(console.error);
+              setCurrentAudio(audio);
+              setIsPlaying(true);
+              
+              audio.addEventListener('canplay', () => console.log('✅ Audio can play'));
+              audio.addEventListener('playing', () => console.log('▶️ Audio playing'));
+              audio.addEventListener('ended', () => {
+                console.log('🏁 Audio finished');
+                setIsPlaying(false);
+                setCurrentAudio(null);
+              });
+              audio.addEventListener('error', (e) => {
+                console.error('❌ Audio error:', e);
+                setIsPlaying(false);
+                setCurrentAudio(null);
+              });
+              
+              audio.play()
+                .then(() => console.log('✅ Audio playback started'))
+                .catch(err => {
+                  console.error('❌ Audio playback failed:', err);
+                  setIsPlaying(false);
+                  setCurrentAudio(null);
+                });
+            } else {
+              console.log('⚠️ No audioUrl in response');
             }
           }
         } catch (error) {
@@ -189,12 +238,12 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
           <>
             <Button
               icon={isRecording ? <MicOff20Regular /> : <Mic20Regular />}
-              appearance="secondary"
+              appearance={isRecording ? "primary" : "secondary"}
               onClick={handleVoiceSearch}
               disabled={loading}
               style={{ marginLeft: '8px' }}
             >
-              Voice Search
+              {isRecording ? 'Stop Recording' : 'Voice Search'}
             </Button>
             {isRecording && (
               <span className={styles.recordingIndicator}>
@@ -208,6 +257,16 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
                 }} />
                 <Text size={200}>Recording...</Text>
               </span>
+            )}
+            {isPlaying && (
+              <Button
+                icon={<MicOff20Regular />}
+                appearance="secondary"
+                onClick={handleStopAudio}
+                style={{ marginLeft: '8px' }}
+              >
+                Stop Audio
+              </Button>
             )}
           </>
         )}

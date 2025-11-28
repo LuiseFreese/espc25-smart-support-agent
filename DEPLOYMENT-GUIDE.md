@@ -2,22 +2,28 @@
 
 ## One-Command Deployment (Recommended)
 
-Deploy **EVERYTHING** (all demos, all functions, all UI):
+**Prerequisites:** Docker Desktop installed and running (required for voice features)
+
+Deploy **EVERYTHING** (all infrastructure, demos, functions, voice integration):
 
 ```powershell
-.\scripts\deploy-all.ps1
+.\scripts\deploy.ps1 -SubscriptionId "<your-sub-id>" -SupportEmail "support@yourdomain.com"
 ```
 
 This handles:
+- ✅ Infrastructure (OpenAI, Search, Speech Services, Storage, etc.)
 - ✅ Demo 01 - AI Triage (UI + backend endpoint)
-- ✅ Demo 02 - RAG Search (Python RAG function + UI)
+- ✅ Demo 02 - RAG Search with Voice 🎤 (Python RAG function + voice-enabled UI)
 - ✅ Demo 03 - Agent with Tools (tool functions + agent + UI)
-- ✅ Demo 04 - Email System (Azure Functions - event-driven, no local server needed)
-- ✅ Demo 05 - Copilot Plugin (triage & answer endpoints in func-agents, no local server needed)
+- ✅ Demo 04 - Email System (Azure Functions - event-driven)
+- ✅ Demo 05 - Copilot Plugin (triage & answer endpoints)
 - ✅ Demo 06 - Agentic Retrieval (UI + backend endpoint)
 - ✅ Demo 07 - Multi-Agent Orchestration (multi-agent + UI)
+- ✅ Container Apps (Docker with FFmpeg for voice)
+- ✅ Graph webhook setup
+- ✅ Knowledge base ingestion
 
-**Time:** ~3-5 minutes
+**Time:** ~60-75 minutes (full infrastructure + code deployment)
 
 ---
 
@@ -79,22 +85,22 @@ func azure functionapp publish func-agents-<uniqueid>
 
 ## What Gets Deployed Where
 
-| Demo | Component                                     | Deployed To             | Script                                |
-| ---- | --------------------------------------------- | ----------------------- | ------------------------------------- |
-| 01   | Triage Backend Endpoint                       | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 01   | Triage UI                                     | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 02   | RAG Function (Python)                         | func-rag-*              | `deploy-all.ps1`                      |
-| 02   | RAG UI                                        | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 03   | Tool Functions (GetOrderStatus, CreateTicket) | func-agents-*           | `deploy-all.ps1`                      |
-| 03   | Agent Logic                                   | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 03   | Agent UI                                      | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 04   | Email System Functions                        | func-agents-*           | `deploy-all.ps1`                      |
-| 05   | Triage Endpoint (for Copilot)                 | func-agents-*           | `deploy-all.ps1`                      |
-| 05   | Answer Endpoint (for Copilot)                 | func-agents-*           | `deploy-all.ps1`                      |
-| 06   | Agentic Retrieval Backend                     | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 06   | Agentic Retrieval UI                          | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 07   | Multi-Agent Logic                             | app-demos-backend/demos | `deploy-all.ps1` or `redeploy-ui.ps1` |
-| 07   | Multi-Agent UI                                | app-demos-backend       | `deploy-all.ps1` or `redeploy-ui.ps1` |
+| Demo | Component                                     | Deployed To                      | Script                                      |
+| ---- | --------------------------------------------- | -------------------------------- | ------------------------------------------- |
+| 01   | Triage Backend Endpoint                       | ca-demos-ui-* (Container App)    | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 01   | Triage UI                                     | ca-demos-ui-* (Container App)    | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 02   | RAG Function (Python)                         | func-rag-*                       | `deploy.ps1`                                |
+| 02   | RAG UI with Voice 🎤                          | ca-demos-ui-* (Container App)    | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 03   | Tool Functions (GetOrderStatus, CreateTicket) | func-agents-*                    | `deploy.ps1`                                |
+| 03   | Agent Logic                                   | ca-demos-ui-*/demos (Container)  | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 03   | Agent UI                                      | ca-demos-ui-* (Container App)    | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 04   | Email System Functions                        | func-agents-*                    | `deploy.ps1`                                |
+| 05   | Triage Endpoint (for Copilot)                 | func-agents-*                    | `deploy.ps1`                                |
+| 05   | Answer Endpoint (for Copilot)                 | func-agents-*                    | `deploy.ps1`                                |
+| 06   | Agentic Retrieval Backend                     | ca-demos-ui-* (Container App)    | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 06   | Agentic Retrieval UI                          | ca-demos-ui-* (Container App)    | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 07   | Multi-Agent Logic                             | ca-demos-ui-*/demos (Container)  | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
+| 07   | Multi-Agent UI                                | ca-demos-ui-* (Container App)    | `deploy.ps1` or `redeploy-demo02-voice.ps1` |
 
 ---
 
@@ -106,10 +112,14 @@ func azure functionapp publish func-agents-<uniqueid>
 
 ### "Deployment succeeded but app shows old code"
 
-**Solution:** Azure App Service may be caching. Wait 60 seconds or restart the app:
+**Solution:** Container App may be using cached image. Force revision update:
 
 ```powershell
-az webapp restart --name app-demos-backend-<uniqueid> --resource-group rg-smart-agents-dev
+# Get container app name
+$containerAppName = az containerapp list --resource-group rg-smart-agents-dev --query "[?contains(name, 'ca-demos-ui')].name" -o tsv
+
+# Force new revision
+az containerapp revision restart --name $containerAppName --resource-group rg-smart-agents-dev
 ```
 
 ### "Demo 03 or 07 shows 503 error"
@@ -139,10 +149,14 @@ Azure Resources:
 │   ├── Demo 04: GraphWebhook, triage, ticket, answer
 │   └── Demo 05: triage, answer (for Copilot Studio)
 │
-└── app-demos-backend-* (Node.js + Static Frontend)
+└── ca-demos-ui-* (Docker Container - Node.js + FFmpeg)
+    ├── Container Image: node:20-alpine + FFmpeg
+    ├── Auto-scaling: 1-3 replicas
+    ├── Managed Identity with RBAC roles
+    │
     ├── Frontend (React + Fluent UI)
     │   ├── Demo 01: Triage UI
-    │   ├── Demo 02: RAG UI
+    │   ├── Demo 02: RAG UI with Voice 🎤
     │   ├── Demo 03: Agent UI
     │   ├── Demo 06: Agentic Retrieval UI
     │   └── Demo 07: Multi-Agent UI
@@ -151,28 +165,36 @@ Azure Resources:
         ├── API endpoints for all demos
         │   ├── /api/triage (Demo 01)
         │   ├── /api/rag (Demo 02)
+        │   ├── /api/voice-search (Demo 02 - STT/TTS)
         │   ├── /api/agent-tools (Demo 03)
         │   ├── /api/agentic-retrieval (Demo 06)
         │   └── /api/multi-agent (Demo 07)
-        └── demos/ folder
-            ├── 03-agent-with-tools/agent (TypeScript agent logic)
-            └── 07-multi-agent-orchestration (orchestrator logic)
+        ├── demos/ folder
+        │   ├── 03-agent-with-tools/agent (TypeScript agent logic)
+        │   └── 07-multi-agent-orchestration (orchestrator logic)
+        └── FFmpeg binary (audio conversion for voice)
 ```
 
 **Key Points:**
-- **Demo 04 & 05**: Azure Functions only - no UI, event-driven (webhooks), no local server needed
-- **Demos 01, 02, 03, 06, 07**: Full-stack (React UI + Express backend)
-- **Demo 08**: Not deployed (was removed - Foundry cloud agent is cloud-only)
+- **Demo 04 & 05**: Azure Functions only - no UI, event-driven (webhooks)
+- **Demos 01, 02, 03, 06, 07**: Full-stack (React UI + Express backend) in Container App
+- **Demo 02 Voice**: Requires Docker container for FFmpeg support
+- **Container Apps**: Auto-scaling, managed identity, HTTPS ingress
 
 ---
 
 ## Common Development Workflow
 
 1. **Make changes** to code
-2. **Test locally** (optional):
+2. **Test locally with Docker** (recommended):
+   ```powershell
+   cd demos-ui
+   docker-compose up --build  # Full environment on port 3000
+   ```
+   OR test without Docker:
    ```powershell
    cd demos-ui/backend
-   npm run dev  # Backend on port 3000
+   npm run dev  # Backend on port 3000 (no voice support)
    
    # In another terminal:
    cd demos-ui/frontend
@@ -180,10 +202,10 @@ Azure Resources:
    ```
 3. **Deploy to Azure**:
    ```powershell
-   .\scripts\deploy-all.ps1
+   .\scripts\redeploy-demo02-voice.ps1 -SubscriptionId "<your-sub-id>"
    ```
-4. **Wait 30-60 seconds** for Azure to restart
-5. **Test** at `https://app-demos-backend-<uniqueid>.azurewebsites.net`
+4. **Wait 3-5 minutes** for Container App to rebuild and deploy
+5. **Test** at `https://ca-demos-ui-<uniqueid>.<region>.azurecontainerapps.io`
 6. **Commit changes**:
    ```powershell
    git add -A

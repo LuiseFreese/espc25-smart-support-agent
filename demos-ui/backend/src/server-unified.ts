@@ -40,26 +40,34 @@ import { mergeResults } from './mergeResults.js';
 // Demo 07 imports (optional - works both locally and in cloud when demos are deployed)
 let runMultiAgentOrchestrator: any = null;
 
-// Async initialization for Demo 07
+// Async initialization for Demo 07 (fully optional - won't break if not present)
 (async () => {
     try {
-        // Try local/development path first, then deployment path
-        let demo07Module;
-        try {
-            demo07Module = await import('../../../demos/07-multi-agent-orchestration/dist/index.js');
-        } catch {
+        // Use dynamic path construction to prevent TypeScript compile-time path validation
+        const paths = [
+            '../../../demos/07-multi-agent-orchestration/dist/index.js',
+            '../demos/07-multi-agent-orchestration/dist/index.js'
+        ];
+        
+        let demo07Module = null;
+        for (const pathStr of paths) {
             try {
-                // In Azure deployment, demos are copied alongside backend dist
-                // @ts-ignore - path may not exist at compile time
-                demo07Module = await import('../demos/07-multi-agent-orchestration/dist/index.js');
-            } catch {
-                throw new Error('Demo 07 not found in any path');
+                // Dynamically construct import to bypass TypeScript validation
+                demo07Module = await Function(`return import('${pathStr}')`)();
+                break;
+            } catch (e) {
+                continue;
             }
         }
+        
+        if (!demo07Module) {
+            throw new Error('Demo 07 not found in any path');
+        }
+        
         runMultiAgentOrchestrator = demo07Module.runMultiAgentOrchestrator;
         console.log('✅ Demo 07 multi-agent orchestration loaded');
     } catch (error) {
-        console.log('⚠️  Demo 07 not available:', error instanceof Error ? error.message : String(error));
+        console.log('⚠️  Demo 07 not available (this is normal for voice-only deployment):', error instanceof Error ? error.message : String(error));
     }
 })();
 
@@ -278,13 +286,29 @@ app.post('/api/voice-search', audioUpload.single('audio'), async (req, res) => {
       };
     }
 
-    // Step 3: Return response (TTS will be added later)
+    // Step 3: Synthesize speech from answer
+    let audioUrl: string | undefined;
+    try {
+      if (ragResponse.answer) {
+        console.log('🔊 Synthesizing speech from answer...');
+        const speechSDK = await import('microsoft-cognitiveservices-speech-sdk');
+        const audioPath = await synthesizeSpeech(ragResponse.answer, speechSDK);
+        audioUrl = `/audio/${path.basename(audioPath)}`;
+        console.log('✅ Audio synthesized:', audioUrl);
+      }
+    } catch (ttsError) {
+      console.error('❌ TTS Error:', ttsError);
+      // Continue without audio if TTS fails
+    }
+
+    // Step 4: Return response with audio
     const responseData = {
       transcription,
       answer: ragResponse.answer || 'No answer found',
       confidence: ragResponse.confidence || 0.5,
       sources: ragResponse.sources,
       passages: ragResponse.passages,
+      audioUrl
     };
     console.log('📤 Sending response to frontend');
     res.json(responseData);
@@ -383,11 +407,73 @@ async function convertAndTranscribe(webmBuffer: Buffer, speechSDK: any): Promise
   });
 }
 
+// Helper: Synthesize speech from text using Azure Speech Services
+async function synthesizeSpeech(text: string, speechSDK: any): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const speechConfig = speechSDK.SpeechConfig.fromSubscription(
+      process.env.AZURE_SPEECH_KEY!,
+      process.env.AZURE_SPEECH_REGION || 'swedencentral'
+    );
+    
+    // Configure voice (using a clear, professional voice)
+    speechConfig.speechSynthesisVoiceName = 'en-US-JennyNeural';
+    
+    // Set output format to MP3 for better browser compatibility
+    speechConfig.speechSynthesisOutputFormat = speechSDK.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3;
+    
+    // Create audio directory if it doesn't exist
+    const audioDir = path.join(__dirname, 'audio');
+    if (!fs.existsSync(audioDir)) {
+      fs.mkdirSync(audioDir, { recursive: true });
+    }
+    
+    const audioPath = path.join(audioDir, `answer-${Date.now()}.mp3`);
+    const audioConfig = speechSDK.AudioConfig.fromAudioFileOutput(audioPath);
+    
+    const synthesizer = new speechSDK.SpeechSynthesizer(speechConfig, audioConfig);
+    
+    synthesizer.speakTextAsync(
+      text,
+      (result: any) => {
+        synthesizer.close();
+        
+        if (result.reason === speechSDK.ResultReason.SynthesizingAudioCompleted) {
+          console.log('🎵 TTS synthesis completed:', audioPath);
+          resolve(audioPath);
+        } else {
+          const errorDetails = result.errorDetails;
+          console.error('❌ TTS synthesis failed:', errorDetails);
+          reject(new Error(`Speech synthesis failed: ${errorDetails}`));
+        }
+      },
+      (error: any) => {
+        synthesizer.close();
+        console.error('❌ TTS error:', error);
+        reject(error);
+      }
+    );
+  });
+}
+
 // Voice search routes moved inline to avoid import issues
 // app.use('/api', voiceSearchRouter);
 
-// Serve built Fluent UI React app (from frontend/dist)
-app.use(express.static(path.join(__dirname, '../frontend-dist')));
+// Serve built Fluent UI React app (from public/ in Docker, frontend-dist locally)
+const frontendPath = process.env.NODE_ENV === 'production' 
+  ? path.join(__dirname, '../public')
+  : path.join(__dirname, '../frontend-dist');
+app.use(express.static(frontendPath));
+
+// Serve audio files for TTS playback with proper MIME types
+app.use('/audio', express.static(path.join(__dirname, 'audio'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.mp3')) {
+      res.setHeader('Content-Type', 'audio/mpeg');
+    } else if (filePath.endsWith('.wav')) {
+      res.setHeader('Content-Type', 'audio/wav');
+    }
+  }
+}));
 
 // Serve temp audio files
 app.use('/temp-audio', express.static(path.join(__dirname, '../temp-audio')));
@@ -403,7 +489,10 @@ const optionalUpload = (req: express.Request, res: express.Response, next: expre
 
 // Serve Fluent UI React app by default
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend-dist/index.html'));
+    const indexPath = process.env.NODE_ENV === 'production'
+      ? path.join(__dirname, '../public/index.html')
+      : path.join(__dirname, '../frontend-dist/index.html');
+    res.sendFile(indexPath);
 });
 
 // Serve unified demos page (Demo 02 + 06 + 07)
