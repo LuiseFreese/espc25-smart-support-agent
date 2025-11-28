@@ -28,6 +28,7 @@ export interface Demo02Result {
   visualInsights?: string;
   usage?: TokenUsage;
   isStreaming?: boolean;
+  audioUrl?: string; // URL to the generated audio response
 }
 
 export interface Demo03Result {

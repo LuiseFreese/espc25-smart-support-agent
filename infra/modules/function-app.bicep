@@ -9,6 +9,9 @@ param graphClientId string = ''
 @secure()
 param graphClientSecret string = ''
 param graphTenantId string = ''
+param speechServicesEndpoint string = ''
+param speechServicesKey string = ''
+param speechServicesRegion string = ''
 @allowed(['node', 'python'])
 param runtime string = 'node'
 
@@ -76,6 +79,18 @@ resource functionApp 'Microsoft.Web/sites@2023-01-01' = {
           {
             name: 'GRAPH_TENANT_ID'
             value: graphTenantId
+          }
+          {
+            name: 'AZURE_SPEECH_ENDPOINT'
+            value: speechServicesEndpoint
+          }
+          {
+            name: 'AZURE_SPEECH_KEY'
+            value: speechServicesKey
+          }
+          {
+            name: 'AZURE_SPEECH_REGION'
+            value: speechServicesRegion
           }
         ],
         runtime == 'node' ? [

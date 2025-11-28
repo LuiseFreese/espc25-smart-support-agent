@@ -43,6 +43,7 @@ var aiHubName = 'aihub-agents-${resourceSuffix}'
 var aiProjectName = 'aiproject-agents-${resourceSuffix}'
 var communicationServicesName = 'comm-agents-${resourceSuffix}'
 var staticWebAppName = 'smart-agents-demo-ui'
+var speechServicesName = 'speech-agents-${resourceSuffix}'
 
 // Resource Group
 resource resourceGroup 'Microsoft.Resources/resourceGroups@2023-07-01' = {
@@ -118,6 +119,9 @@ module functionApp 'modules/function-app.bicep' = {
     graphClientId: graphClientId
     graphClientSecret: graphClientSecret
     graphTenantId: graphTenantId
+    speechServicesEndpoint: speechServices.outputs.speechServicesEndpoint
+    speechServicesKey: speechServices.outputs.speechServicesKey1
+    speechServicesRegion: speechServices.outputs.speechServicesLocation
     runtime: 'node'
   }
   dependsOn: [
@@ -140,6 +144,9 @@ module ragFunctionApp 'modules/function-app.bicep' = {
     graphClientId: ''
     graphClientSecret: ''
     graphTenantId: ''
+    speechServicesEndpoint: speechServices.outputs.speechServicesEndpoint
+    speechServicesKey: speechServices.outputs.speechServicesKey1
+    speechServicesRegion: speechServices.outputs.speechServicesLocation
     runtime: 'python'
   }
   dependsOn: [
@@ -208,6 +215,17 @@ module communicationServices 'modules/communication-services.bicep' = {
   }
 }
 
+// Azure Speech Services for voice functionality
+module speechServices 'modules/speech-services.bicep' = {
+  name: 'speechServicesDeployment'
+  scope: resourceGroup
+  params: {
+    name: speechServicesName
+    location: location
+    sku: 'S0'
+  }
+}
+
 // Static Web App for frontend demos UI
 module staticWebApp 'modules/static-web-app.bicep' = {
   name: 'staticWebAppDeployment'
@@ -227,6 +245,7 @@ module roleAssignments 'modules/role-assignments.bicep' = {
     functionAppPrincipalId: functionApp.outputs.principalId
     openAIAccountName: openAIName
     searchServiceName: searchServiceName
+    speechServicesName: speechServicesName
     keyVaultName: keyVaultName
     userObjectId: currentUserObjectId
     createRoleAssignments: createRoleAssignments
@@ -241,6 +260,7 @@ module ragRoleAssignments 'modules/role-assignments.bicep' = {
     functionAppPrincipalId: ragFunctionApp.outputs.principalId
     openAIAccountName: openAIName
     searchServiceName: searchServiceName
+    speechServicesName: speechServicesName
     keyVaultName: keyVaultName
     userObjectId: currentUserObjectId
     createRoleAssignments: createRoleAssignments
@@ -276,3 +296,7 @@ output communicationServicesConnectionString string = communicationServices.outp
 output staticWebAppName string = staticWebApp.outputs.staticWebAppName
 output staticWebAppUrl string = staticWebApp.outputs.defaultHostname
 output staticWebAppDeploymentToken string = staticWebApp.outputs.deploymentToken
+output speechServicesName string = speechServices.outputs.speechServicesName
+output speechServicesEndpoint string = speechServices.outputs.speechServicesEndpoint
+output speechServicesKey string = speechServices.outputs.speechServicesKey1
+output speechServicesRegion string = speechServices.outputs.speechServicesLocation

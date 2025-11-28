@@ -10,6 +10,9 @@ param searchServiceName string
 @description('Name of the Key Vault')
 param keyVaultName string
 
+@description('Name of the Speech Services account')
+param speechServicesName string
+
 @description('User object ID for Key Vault access (optional)')
 param userObjectId string = ''
 
@@ -23,6 +26,7 @@ param deploymentIdentifier string = uniqueString(functionAppPrincipalId)
 // https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles
 var cognitiveServicesOpenAIUserRoleId = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
 var searchIndexDataReaderRoleId = '1407120a-92aa-4202-b7e9-c0e197c71c8f'
+var cognitiveServicesUserRoleId = 'a97b65f3-24c7-4388-baec-2e87135dc908' // Cognitive Services User for Speech Services
 
 // Reference existing resources
 resource openAIAccount 'Microsoft.CognitiveServices/accounts@2023-05-01' existing = {
@@ -37,9 +41,14 @@ resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
   name: keyVaultName
 }
 
+resource speechServices 'Microsoft.CognitiveServices/accounts@2023-05-01' existing = {
+  name: speechServicesName
+}
+
 // Generate deterministic names for role assignments
 var openAIRoleAssignmentName = guid(openAIAccount.id, functionAppPrincipalId, cognitiveServicesOpenAIUserRoleId)
 var searchRoleAssignmentName = guid(searchService.id, functionAppPrincipalId, searchIndexDataReaderRoleId)
+var speechRoleAssignmentName = guid(speechServices.id, functionAppPrincipalId, cognitiveServicesUserRoleId)
 var userOpenAIRoleAssignmentName = guid(openAIAccount.id, userObjectId, cognitiveServicesOpenAIUserRoleId, deploymentIdentifier)
 var userSearchRoleAssignmentName = guid(searchService.id, userObjectId, searchIndexDataReaderRoleId, deploymentIdentifier)
 
@@ -65,6 +74,18 @@ resource searchRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-0
     principalId: functionAppPrincipalId
     principalType: 'ServicePrincipal'
     description: 'Allows Function App to query Azure AI Search via Managed Identity'
+  }
+}
+
+// Grant Function App access to Speech Services
+resource speechRoleAssignment 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (createRoleAssignments) {
+  name: speechRoleAssignmentName
+  scope: speechServices
+  properties: {
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesUserRoleId)
+    principalId: functionAppPrincipalId
+    principalType: 'ServicePrincipal'
+    description: 'Allows Function App to use Speech Services via Managed Identity'
   }
 }
 
@@ -129,5 +150,6 @@ resource keyVaultAccessPolicy 'Microsoft.KeyVault/vaults/accessPolicies@2023-07-
 
 output openAIRoleAssignmentId string = openAIRoleAssignment.id
 output searchRoleAssignmentId string = searchRoleAssignment.id
+output speechRoleAssignmentId string = speechRoleAssignment.id
 output userOpenAIRoleAssignmentId string = !empty(userObjectId) ? userOpenAIRoleAssignment.id : ''
 output userSearchRoleAssignmentId string = !empty(userObjectId) ? userSearchRoleAssignment.id : ''

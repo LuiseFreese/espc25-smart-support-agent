@@ -8,9 +8,10 @@ import {
   Checkbox,
   tokens,
 } from '@fluentui/react-components';
-import { BookSearch20Regular, ImageAdd20Regular } from '@fluentui/react-icons';
+import { BookSearch20Regular, ImageAdd20Regular, Mic20Regular, MicOff20Regular, Play20Regular } from '@fluentui/react-icons';
 import { makeStyles, shorthands } from '@fluentui/react-components';
 import { useDemo02 } from '../../hooks/useDemo02';
+import { useVoiceRecording } from '../../hooks/useVoiceRecording';
 import { TokenUsageDisplay } from '../shared/TokenUsageDisplay';
 import { formatMarkdown } from '../../utils/formatMarkdown';
 
@@ -50,6 +51,18 @@ const useStyles = makeStyles({
   imagePreview: {
     ...shorthands.margin('8px', '0'),
   },
+  voiceControls: {
+    display: 'flex',
+    alignItems: 'center',
+    ...shorthands.gap('8px'),
+    ...shorthands.margin('8px', '0'),
+  },
+  recordingIndicator: {
+    display: 'flex',
+    alignItems: 'center',
+    ...shorthands.gap('4px'),
+    color: tokens.colorPaletteRedForeground1,
+  },
 });
 
 interface Demo02RagSearchProps {
@@ -62,7 +75,9 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
     question,
     setQuestion,
     loading,
+    setLoading,
     result,
+    setResult,
     streamingEnabled,
     setStreamingEnabled,
     selectedImage,
@@ -70,6 +85,64 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
     handleImageUpload,
     handleSubmit,
   } = useDemo02();
+
+  const {
+    isRecording,
+    isSupported: voiceSupported,
+    startRecording,
+    stopRecording,
+    error: voiceError,
+  } = useVoiceRecording();
+
+  // Handle voice search
+  const handleVoiceSearch = async () => {
+    if (isRecording) {
+      const audioBlob = await stopRecording();
+      if (audioBlob) {
+        // Send audio to voice-search endpoint
+        const formData = new FormData();
+        formData.append('audio', audioBlob, 'voice-question.webm');
+
+        try {
+          setLoading(true);
+          setResult({});
+          
+          const response = await fetch('/api/voice-search', {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            console.log('Voice search response:', data);
+            if (data.transcription) {
+              setQuestion(data.transcription);
+            }
+            // Display the answer immediately
+            if (data.answer) {
+              setResult({
+                answer: data.answer,
+                confidence: data.confidence,
+                sources: data.sources || [],
+                passages: data.passages || []
+              });
+            }
+            // If we get an audio response, play it
+            if (data.audioUrl) {
+              const audio = new Audio(data.audioUrl);
+              audio.play().catch(console.error);
+            }
+          }
+        } catch (error) {
+          console.error('Voice search error:', error);
+        } finally {
+          setLoading(false);
+        }
+      }
+    } else {
+      await startRecording();
+    }
+  };
 
   const examples = [
     { label: 'Password Reset', text: 'How do I reset my password?' },
@@ -84,7 +157,7 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
         <Text weight="semibold">Try the Demo</Text>
       </div>
 
-      {/* Image Upload Section */}
+      {/* Image Upload and Voice Controls Section */}
       <div className={styles.imageUpload}>
         <input
           type="file"
@@ -110,9 +183,44 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
             </Button>
           </div>
         </label>
+        
+        {/* Voice Search Button */}
+        {voiceSupported && (
+          <>
+            <Button
+              icon={isRecording ? <MicOff20Regular /> : <Mic20Regular />}
+              appearance="secondary"
+              onClick={handleVoiceSearch}
+              disabled={loading}
+              style={{ marginLeft: '8px' }}
+            >
+              Voice Search
+            </Button>
+            {isRecording && (
+              <span className={styles.recordingIndicator}>
+                <span style={{ 
+                  width: '8px', 
+                  height: '8px', 
+                  backgroundColor: tokens.colorPaletteRedBackground3, 
+                  borderRadius: '50%',
+                  display: 'inline-block',
+                  marginLeft: '8px'
+                }} />
+                <Text size={200}>Recording...</Text>
+              </span>
+            )}
+          </>
+        )}
+        
         {selectedImage && (
           <Text size={200} style={{ marginLeft: '12px' }}>
             {selectedImage.name}
+          </Text>
+        )}
+        
+        {voiceError && (
+          <Text size={200} style={{ color: tokens.colorPaletteRedForeground1, marginLeft: '12px' }}>
+            {voiceError}
           </Text>
         )}
       </div>
@@ -222,6 +330,18 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
                   boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
                 }}
               />
+            </div>
+          )}
+          {/* Audio Response Player */}
+          {result.audioUrl && (
+            <div style={{ marginTop: '12px', padding: '12px', backgroundColor: tokens.colorNeutralBackground2, borderRadius: '8px' }}>
+              <Text size={200} weight="semibold" style={{ display: 'block', marginBottom: '8px' }}>
+                🎵 Voice Response:
+              </Text>
+              <audio controls style={{ width: '100%' }}>
+                <source src={result.audioUrl} type="audio/mpeg" />
+                Your browser does not support the audio element.
+              </audio>
             </div>
           )}
         </div>
