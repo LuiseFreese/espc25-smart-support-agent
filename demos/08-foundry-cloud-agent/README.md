@@ -1,10 +1,10 @@
 # Demo 08: Cloud-Hosted Foundry Agent
 
-**Build a Smart Support Agent in Azure AI Foundry using cloud-based grounding tools**
+**Build a Smart Support Agent in Microsoft Foundry using cloud-based grounding tools**
 
 ## What This Demo Is
 
-This demo showcases a **fully cloud-hosted agent** built with Azure AI Foundry's GA (General Availability) toolchain:
+This demo showcases a **fully cloud-hosted agent** built with Microsoft Foundry's GA (General Availability) toolchain:
 
 - **Azure AI Search** (`enterpriseSearch` tool) — Enterprise knowledge base with 11 support documents
 - **File Search** (`fileSearch` tool) — Cloud vector store for curated FAQs and policies
@@ -12,7 +12,7 @@ This demo showcases a **fully cloud-hosted agent** built with Azure AI Foundry's
 - **Ticket API** — Creates support tickets in Azure Table Storage (from Demo 04)
 
 **No local servers, no SDK code, no experimental features.**  
-Everything runs in Azure AI Foundry using the VS Code extension and YAML configuration.
+Everything runs in Microsoft Foundry using the VS Code extension and YAML configuration.
 
 ## Architecture
 
@@ -38,7 +38,7 @@ Decides which tool to call:
 
 ### Prerequisites
 
-1. **Azure AI Foundry VS Code Extension**
+1. **Microsoft Foundry VS Code Extension**
    - Install from VS Code Marketplace: `ms-azuretools.vscode-azureaifoundry`
    - Sign in to Azure (`Ctrl+Shift+P` → "Azure: Sign In")
 
@@ -46,7 +46,7 @@ Decides which tool to call:
    - Function App (`func-agents-{uniqueid}`) with triage & ticket endpoints
    - Function App (`func-rag-{uniqueid}`) with RAG search endpoint
    - Azure AI Search index (`kb-support`) with 11 documents
-   - Azure AI Foundry project created
+   - Microsoft Foundry project created
 
 3. **Foundry Project Setup**
    - Create AI Hub and AI Project in Sweden Central region
@@ -80,7 +80,7 @@ az functionapp list --query "[?contains(name, 'func-agents')].name" -o tsv
 
 #### 3. Configure File Search Vector Store
 
-1. Go to [Azure AI Foundry portal](https://ai.azure.com)
+1. Go to [Microsoft Foundry portal](https://ai.azure.com)
 2. Navigate to your AI Project → **Vector Stores**
 3. Click **New Vector Store**
 4. Name: `support-agent-files`
@@ -92,7 +92,7 @@ az functionapp list --query "[?contains(name, 'func-agents')].name" -o tsv
 #### 4. Import Agent in VS Code
 
 1. Open `agent/cloud-support-agent.yaml` in VS Code
-2. Press `Ctrl+Shift+P` → **Azure AI Foundry: Import Agent**
+2. Press `Ctrl+Shift+P` → **Microsoft Foundry: Import Agent**
 3. Select your Foundry project
 4. The extension will:
    - Upload the agent configuration
@@ -102,7 +102,7 @@ az functionapp list --query "[?contains(name, 'func-agents')].name" -o tsv
 #### 5. Test in Playground
 
 **Option A: VS Code Extension Playground**
-1. `Ctrl+Shift+P` → **Azure AI Foundry: Open Playground**
+1. `Ctrl+Shift+P` → **Microsoft Foundry: Open Playground**
 2. Select `cloud-support-agent`
 3. Run test queries (see below)
 
@@ -231,7 +231,7 @@ I can't access the portal and need urgent help. Email: user@contoso.com
 
 ## Resources
 
-- [Azure AI Foundry Documentation](https://learn.microsoft.com/azure/ai-studio/)
+- [Microsoft Foundry Documentation](https://learn.microsoft.com/azure/ai-studio/)
 - [Agent YAML Schema](https://aka.ms/ai-foundry-vsc/agent/1.0.0)
 - [File Search Tool Guide](https://learn.microsoft.com/azure/ai-studio/how-to/file-search)
 - [OpenAPI 3.0 Specification](https://swagger.io/specification/)

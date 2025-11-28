@@ -1,4 +1,4 @@
-# Demo Overview: Azure AI Foundry Smart Support Agent
+# Demo Overview: Microsoft Foundry Smart Support Agent
 
 Technical reference for all demos in this repository. For presentation guidance, see [SESSION-STORYLINE.md](SESSION-STORYLINE.md).
 
@@ -8,16 +8,16 @@ Technical reference for all demos in this repository. For presentation guidance,
 
 All demos share the following production resources in resource group `rg-smart-agents-dev`:
 
-| Resource | Name | Purpose |
-|----------|------|---------|
-| Azure OpenAI | `oai-agents-dw7z4hg4ssn2k` | GPT-5.1-chat & text-embedding-3-large models |
-| Azure AI Search | `srch-agents-dw7z4hg4ssn2k` | Knowledge base index with vector embeddings |
-| Storage Account | `stagentsdw7z4hg4ssn2k` | Table Storage for tickets, blob for KB files |
-| Communication Services | `commserv-agents-dw7z4hg4ssn2k` | Email sending (auto-replies) |
-| Application Insights | `appi-smart-agents-dw7z4hg4ssn2k` | Monitoring and logging |
-| Key Vault | `kv-agents-dw7z4hg4ssn2k` | Secrets management |
-| AI Hub | `aihub-agents-dw7z4hg4ssn2k` | AI Foundry workspace parent |
-| AI Project | `aiproject-agents-dw7z4hg4ssn2k` | AI Foundry project for prompt flows |
+| Resource               | Name                              | Purpose                                      |
+| ---------------------- | --------------------------------- | -------------------------------------------- |
+| Azure OpenAI           | `oai-agents-dw7z4hg4ssn2k`        | GPT-5.1-chat & text-embedding-3-large models |
+| Azure AI Search        | `srch-agents-dw7z4hg4ssn2k`       | Knowledge base index with vector embeddings  |
+| Storage Account        | `stagentsdw7z4hg4ssn2k`           | Table Storage for tickets, blob for KB files |
+| Communication Services | `commserv-agents-dw7z4hg4ssn2k`   | Email sending (auto-replies)                 |
+| Application Insights   | `appi-smart-agents-dw7z4hg4ssn2k` | Monitoring and logging                       |
+| Key Vault              | `kv-agents-dw7z4hg4ssn2k`         | Secrets management                           |
+| AI Hub                 | `aihub-agents-dw7z4hg4ssn2k`      | AI Foundry workspace parent                  |
+| AI Project             | `aiproject-agents-dw7z4hg4ssn2k`  | AI Foundry project for prompt flows          |
 
 ---
 
@@ -35,11 +35,11 @@ All demos share the following production resources in resource group `rg-smart-a
 
 ### How It Would Work (If Deployed)
 
-| Resource | Potential Usage |
-|----------|-------|
+| Resource                          | Potential Usage                                      |
+| --------------------------------- | ---------------------------------------------------- |
 | **Azure OpenAI** (`gpt-5.1-chat`) | LLM for ticket classification via structured prompts |
-| **AI Project** | Prompt Flow runtime (not deployed) |
-| **Application Insights** | Track classification accuracy (not deployed) |
+| **AI Project**                    | Prompt Flow runtime (not deployed)                   |
+| **Application Insights**          | Track classification accuracy (not deployed)         |
 
 ### What It Teaches
 - Jinja2 prompt templates (`system.jinja2`, `classify.jinja2`)
@@ -55,13 +55,13 @@ All demos share the following production resources in resource group `rg-smart-a
 
 ### Test Results
 
-| Test Case | Category | Priority | Status |
-|-----------|----------|----------|---------|
-| VPN disconnects every 5 minutes | Technical | Medium | ✅ Perfect |
-| Can't reset password, account locked | Account | High | ✅ Perfect |
-| Charged twice for subscription | Billing | High | ⚠️ Expected Medium |
-| Need access to Finance folder | Access | Medium | ✅ Perfect |
-| URGENT: Office lost internet | Technical | High | ✅ Perfect |
+| Test Case                            | Category  | Priority | Status            |
+| ------------------------------------ | --------- | -------- | ----------------- |
+| VPN disconnects every 5 minutes      | Technical | Medium   | ✅ Perfect         |
+| Can't reset password, account locked | Account   | High     | ✅ Perfect         |
+| Charged twice for subscription       | Billing   | High     | ⚠️ Expected Medium |
+| Need access to Finance folder        | Access    | Medium   | ✅ Perfect         |
+| URGENT: Office lost internet         | Technical | High     | ✅ Perfect         |
 
 **Notes**:
 - All categories classified correctly (100% accuracy)
@@ -88,13 +88,13 @@ Demonstrate **Retrieval Augmented Generation (RAG)** for grounding AI responses 
 
 ### Azure Resources Used
 
-| Resource | Usage |
-|----------|-------|
-| **Azure AI Search** (`kb-support` index) | Vector + semantic search for knowledge retrieval |
-| **Azure OpenAI** (`text-embedding-3-large`) | Convert text to 3072-dimensional embeddings |
-| **Azure OpenAI** (`gpt-5.1-chat`) | Generate answers from retrieved context |
-| **Function App** (`func-rag-dw7z4hg4ssn2k`) | Python RAG search API endpoint |
-| **Storage Account** | Store original KB markdown files |
+| Resource                                    | Usage                                            |
+| ------------------------------------------- | ------------------------------------------------ |
+| **Azure AI Search** (`kb-support` index)    | Vector + semantic search for knowledge retrieval |
+| **Azure OpenAI** (`text-embedding-3-large`) | Convert text to 3072-dimensional embeddings      |
+| **Azure OpenAI** (`gpt-5.1-chat`)           | Generate answers from retrieved context          |
+| **Function App** (`func-rag-dw7z4hg4ssn2k`) | Python RAG search API endpoint                   |
+| **Storage Account**                         | Store original KB markdown files                 |
 
 ### Key Features
 - Hybrid search: keyword + vector + semantic ranking
@@ -111,13 +111,13 @@ Demonstrate **Retrieval Augmented Generation (RAG)** for grounding AI responses 
 
 ### Test Results
 
-| Query | Confidence | Status |
-|-------|------------|--------|
-| How do I reset my password? | 0.80 | ✅ High |
-| VPN keeps disconnecting | 0.60 | ✅ Pass |
-| I was charged twice on my bill | 0.80 | ✅ High |
-| Can't install Office 365 | 0.60 | ✅ Pass |
-| How do I configure MFA? | 0.80 | ✅ High |
+| Query                          | Confidence | Status |
+| ------------------------------ | ---------- | ------ |
+| How do I reset my password?    | 0.80       | ✅ High |
+| VPN keeps disconnecting        | 0.60       | ✅ Pass |
+| I was charged twice on my bill | 0.80       | ✅ High |
+| Can't install Office 365       | 0.60       | ✅ Pass |
+| How do I configure MFA?        | 0.80       | ✅ High |
 
 **Recent Improvement**:
 - Added `duplicate-charges-guide.md` KB document with targeted "charged twice" terminology
@@ -142,11 +142,11 @@ Demonstrate **AI agent with function calling** capabilities. Shows how LLMs can 
 
 ### Azure Resources Used
 
-| Resource | Usage |
-|----------|-------|
-| **Azure OpenAI** (`gpt-5.1-chat`) | Agent reasoning and function calling |
+| Resource                                       | Usage                                         |
+| ---------------------------------------------- | --------------------------------------------- |
+| **Azure OpenAI** (`gpt-5.1-chat`)              | Agent reasoning and function calling          |
 | **Function App** (`func-agents-dw7z4hg4ssn2k`) | Tool endpoints (CreateTicket, GetOrderStatus) |
-| **Table Storage** | Persist tickets and order data |
+| **Table Storage**                              | Persist tickets and order data                |
 
 ### Key Features
 - OpenAPI schema definition for tools
@@ -163,12 +163,12 @@ Demonstrate **AI agent with function calling** capabilities. Shows how LLMs can 
 
 ### Test Results
 
-| Test Case | Tool Called | Status |
-|-----------|-------------|--------|
-| Where is my order 12345? | getOrderStatus | ✅ Perfect |
-| Status of order 67890? | getOrderStatus | ✅ Perfect |
-| I need help with printer (implicit) | createTicket | ✅ Perfect |
-| Create ticket for network issues | createTicket | ✅ Perfect |
+| Test Case                           | Tool Called    | Status    |
+| ----------------------------------- | -------------- | --------- |
+| Where is my order 12345?            | getOrderStatus | ✅ Perfect |
+| Status of order 67890?              | getOrderStatus | ✅ Perfect |
+| I need help with printer (implicit) | createTicket   | ✅ Perfect |
+| Create ticket for network issues    | createTicket   | ✅ Perfect |
 
 **Notes**:
 - Order queries: 100% success
@@ -204,15 +204,15 @@ Demonstrate **event-driven production system** for automated email support using
 
 ### Azure Resources Used
 
-| Resource | Usage |
-|----------|-------|
-| **Function App** (`func-agents-dw7z4hg4ssn2k`) | Email processing, webhooks, triage, ticket creation |
-| **Microsoft Graph API** | Email monitoring (reading emails only) |
-| **Azure Communication Services** (`commserv-agents-*`) | Auto-reply email sending |
-| **Azure OpenAI** (`gpt-5.1-chat`) | Keyword-based triage classification |
-| **RAG Function** (`func-rag-dw7z4hg4ssn2k`) | Knowledge base search |
-| **Table Storage** (`SupportTickets` table) | Ticket persistence with deduplication |
-| **Application Insights** | Real-time monitoring and logging |
+| Resource                                               | Usage                                               |
+| ------------------------------------------------------ | --------------------------------------------------- |
+| **Function App** (`func-agents-dw7z4hg4ssn2k`)         | Email processing, webhooks, triage, ticket creation |
+| **Microsoft Graph API**                                | Email monitoring (reading emails only)              |
+| **Azure Communication Services** (`commserv-agents-*`) | Auto-reply email sending                            |
+| **Azure OpenAI** (`gpt-5.1-chat`)                      | Keyword-based triage classification                 |
+| **RAG Function** (`func-rag-dw7z4hg4ssn2k`)            | Knowledge base search                               |
+| **Table Storage** (`SupportTickets` table)             | Ticket persistence with deduplication               |
+| **Application Insights**                               | Real-time monitoring and logging                    |
 
 ### Key Features
 - **Event-driven**: Instant processing via Graph webhooks (no polling)
@@ -233,12 +233,12 @@ Demonstrate **event-driven production system** for automated email support using
 
 #### Automated Tests
 
-| Endpoint | Status | Notes |
-|----------|--------|-------|
-| ManageSubscription | ✅ Working | 1 active webhook subscription |
-| RAG Search | ✅ Working | Confidence 0.8, full VPN guide |
+| Endpoint            | Status    | Notes                                       |
+| ------------------- | --------- | ------------------------------------------- |
+| ManageSubscription  | ✅ Working | 1 active webhook subscription               |
+| RAG Search          | ✅ Working | Confidence 0.8, full VPN guide              |
 | ProcessSupportEmail | ✅ Working | Creates tickets with ID, category, priority |
-| PingStorage | ✅ Working | Health check confirms storage access |
+| PingStorage         | ✅ Working | Health check confirms storage access        |
 
 #### Sample Ticket Created
 ```json
@@ -285,12 +285,12 @@ Demonstrate **Copilot Studio extensibility** by exposing the triage classificati
 
 ### Azure Resources Used
 
-| Resource | Usage |
-|----------|-------|
-| **Function App** (`func-triage-7egpzzovabxku`) | REST API endpoint for triage classification |
-| **OpenAPI Specification** (`triage-api.yaml`) | API contract for Copilot Studio |
-| **API Key Authentication** | Function key-based security |
-| **Azure OpenAI** (`gpt-5.1-chat`) | Keyword-based triage logic (same as Demo 04) |
+| Resource                                       | Usage                                        |
+| ---------------------------------------------- | -------------------------------------------- |
+| **Function App** (`func-triage-7egpzzovabxku`) | REST API endpoint for triage classification  |
+| **OpenAPI Specification** (`triage-api.yaml`)  | API contract for Copilot Studio              |
+| **API Key Authentication**                     | Function key-based security                  |
+| **Azure OpenAI** (`gpt-5.1-chat`)              | Keyword-based triage logic (same as Demo 04) |
 
 ### Key Features
 - **OpenAPI Integration**: Standards-based REST API definition
@@ -334,11 +334,11 @@ Demonstrate **Copilot Studio extensibility** by exposing the triage classificati
 
 #### Copilot Studio Tests
 
-| Test Prompt | Expected Category | Expected Priority | Status |
-|-------------|-------------------|-------------------|--------|
-| "My VPN keeps disconnecting" | Network | Medium | ✅ Passed |
-| "I forgot my password and it's URGENT" | Access | High | ✅ Passed |
-| "Question about my invoice" | Billing | Medium | ✅ Passed |
+| Test Prompt                            | Expected Category | Expected Priority | Status   |
+| -------------------------------------- | ----------------- | ----------------- | -------- |
+| "My VPN keeps disconnecting"           | Network           | Medium            | ✅ Passed |
+| "I forgot my password and it's URGENT" | Access            | High              | ✅ Passed |
+| "Question about my invoice"            | Billing           | Medium            | ✅ Passed |
 
 #### API Direct Tests
 
@@ -389,15 +389,15 @@ For better agent responses:
 
 ### Architecture Comparison
 
-| Component | Demo 04 (Production) | Demo 05 (Copilot Plugin) |
-|-----------|---------------------|-------------------------|
-| **Trigger** | Microsoft Graph webhook | User chat in Copilot Studio |
-| **Input** | Email from inbox | Text from chat |
-| **Triage** | Keyword-based (same logic) | Keyword-based (same logic) |
-| **RAG Search** | ✅ Yes (func-rag) | ❌ No (knowledge in Copilot Studio) |
-| **Ticket Creation** | ✅ Yes (Table Storage) | ❌ No (classification only) |
-| **Response** | Auto-reply or escalation | Agent chat response |
-| **Authentication** | Managed Identity + Graph | Function key |
+| Component           | Demo 04 (Production)       | Demo 05 (Copilot Plugin)           |
+| ------------------- | -------------------------- | ---------------------------------- |
+| **Trigger**         | Microsoft Graph webhook    | User chat in Copilot Studio        |
+| **Input**           | Email from inbox           | Text from chat                     |
+| **Triage**          | Keyword-based (same logic) | Keyword-based (same logic)         |
+| **RAG Search**      | ✅ Yes (func-rag)           | ❌ No (knowledge in Copilot Studio) |
+| **Ticket Creation** | ✅ Yes (Table Storage)      | ❌ No (classification only)         |
+| **Response**        | Auto-reply or escalation   | Agent chat response                |
+| **Authentication**  | Managed Identity + Graph   | Function key                       |
 
 ---
 
@@ -431,16 +431,16 @@ graph TB
 
 ### Monthly Costs (Production - Sweden Central)
 
-| Resource | Tier/SKU | Estimated Cost |
-|----------|----------|----------------|
-| Azure OpenAI | Standard | ~$50/month (50K requests) |
-| Azure AI Search | Standard S1 | ~$250/month |
-| Function Apps (2x) | Consumption Plan | ~$10/month |
-| Communication Services | Pay-per-email | ~$1/month (10K emails) |
-| Storage Account | Standard LRS | ~$5/month |
-| Application Insights | Pay-as-you-go | ~$10/month |
-| Key Vault | Standard | ~$5/month |
-| **Total** | | **~$331/month** |
+| Resource               | Tier/SKU         | Estimated Cost            |
+| ---------------------- | ---------------- | ------------------------- |
+| Azure OpenAI           | Standard         | ~$50/month (50K requests) |
+| Azure AI Search        | Standard S1      | ~$250/month               |
+| Function Apps (2x)     | Consumption Plan | ~$10/month                |
+| Communication Services | Pay-per-email    | ~$1/month (10K emails)    |
+| Storage Account        | Standard LRS     | ~$5/month                 |
+| Application Insights   | Pay-as-you-go    | ~$10/month                |
+| Key Vault              | Standard         | ~$5/month                 |
+| **Total**              |                  | **~$331/month**           |
 
 ### Cost Optimization Tips
 - Use Azure OpenAI PTU for predictable costs at scale
@@ -472,13 +472,13 @@ graph TB
 
 ## Current Status Summary
 
-| Demo | Status | Validation | Deployment |
-|------|--------|------------|------------|
-| Demo 01: Triage | 📚 Reference Only | Tested but not used | ❌ Not Deployed |
-| Demo 02: RAG | ✅ Deployed | **100% pass rate** | ✅ Production (func-rag) |
-| Demo 03: Agents | 📚 Reference Only | Pattern used in Demo 04 | ❌ Not Deployed |
-| Demo 04: Production | ✅ **Production** | **Fully tested** | ✅ Production (func-agents) |
-| Demo 05: Copilot Plugin | ✅ **Deployed** | **Tested in Copilot Studio** | ✅ Production (func-triage) |
+| Demo                    | Status           | Validation                   | Deployment                 |
+| ----------------------- | ---------------- | ---------------------------- | -------------------------- |
+| Demo 01: Triage         | 📚 Reference Only | Tested but not used          | ❌ Not Deployed             |
+| Demo 02: RAG            | ✅ Deployed       | **100% pass rate**           | ✅ Production (func-rag)    |
+| Demo 03: Agents         | 📚 Reference Only | Pattern used in Demo 04      | ❌ Not Deployed             |
+| Demo 04: Production     | ✅ **Production** | **Fully tested**             | ✅ Production (func-agents) |
+| Demo 05: Copilot Plugin | ✅ **Deployed**   | **Tested in Copilot Studio** | ✅ Production (func-triage) |
 
 ---
 
@@ -505,13 +505,13 @@ graph TB
 
 ### Key Endpoints
 
-| Endpoint | URL | Purpose |
-|----------|-----|---------|
-| RAG Search | `https://func-rag-dw7z4hg4ssn2k.azurewebsites.net/api/rag-search` | Knowledge base search |
-| Email Processing | `https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api/processsupportemail` | Manual ticket creation |
-| Webhook | `https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api/graphwebhook` | Email notifications |
-| Subscription Manager | `https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api/managesubscription` | Webhook management |
-| **Triage API** | `https://func-triage-7egpzzovabxku.azurewebsites.net/api/triage` | **Copilot Studio triage classification** |
+| Endpoint             | URL                                                                           | Purpose                                  |
+| -------------------- | ----------------------------------------------------------------------------- | ---------------------------------------- |
+| RAG Search           | `https://func-rag-dw7z4hg4ssn2k.azurewebsites.net/api/rag-search`             | Knowledge base search                    |
+| Email Processing     | `https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api/processsupportemail` | Manual ticket creation                   |
+| Webhook              | `https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api/graphwebhook`        | Email notifications                      |
+| Subscription Manager | `https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api/managesubscription`  | Webhook management                       |
+| **Triage API**       | `https://func-triage-7egpzzovabxku.azurewebsites.net/api/triage`              | **Copilot Studio triage classification** |
 
 ### Environment Variables
 
@@ -536,13 +536,13 @@ RAG_FUNCTION_KEY=<from-az-cli>
 
 ### Test Scripts
 
-| Script | Purpose |
-|--------|---------|
+| Script                        | Purpose                                      |
+| ----------------------------- | -------------------------------------------- |
 | `tests/test-demo01-triage.py` | Validate LLM classification with 5 scenarios |
-| `tests/test-demo02-rag.ps1` | Validate RAG function with 5 scenarios |
-| `tests/test-demo03-agent.py` | Validate function calling with 4 scenarios |
-| `tests/e2e-test.ps1` | End-to-end email processing test |
-| `tests/quick-test.ps1` | Single VPN scenario test |
+| `tests/test-demo02-rag.ps1`   | Validate RAG function with 5 scenarios       |
+| `tests/test-demo03-agent.py`  | Validate function calling with 4 scenarios   |
+| `tests/e2e-test.ps1`          | End-to-end email processing test             |
+| `tests/quick-test.ps1`        | Single VPN scenario test                     |
 
 ---
 

@@ -369,53 +369,20 @@ app.post('/api/agent-tools', async (req, res) => {
         const quotedScriptPath = `"${scriptPath}"`;
         const childProcess = spawn(nodeExe, [quotedScriptPath, question], {
             cwd: demo03Path,
-            shell: true
+            shell: true,
+            env: {
+                ...process.env,
+                AZURE_FUNCTION_APP_URL: process.env.AZURE_FUNCTION_APP_URL || 'http://localhost:7071/api'
+            }
         });
 
         let output = '';
         let errorOutput = '';
-        const toolCalls: Array<{ name: string; arguments: any; result: any }> = [];
-        let currentTool: { name: string; arguments?: any; result?: any } | null = null;
 
         childProcess.stdout.on('data', (data) => {
             const text = data.toString();
             output += text;
             console.log('[Demo 03 Output]', text);
-
-            // Parse tool execution from output
-            const toolMatch = text.match(/🔧 Executing tool: (\w+)/);
-            if (toolMatch) {
-                // Save previous tool if exists
-                if (currentTool && currentTool.name && currentTool.arguments && currentTool.result) {
-                    toolCalls.push({
-                        name: currentTool.name,
-                        arguments: currentTool.arguments,
-                        result: currentTool.result
-                    });
-                }
-                // Start new tool
-                currentTool = { name: toolMatch[1] };
-            }
-
-            // Extract arguments (look for JSON-like structure after "Arguments:")
-            const argsMatch = text.match(/Arguments:\s*({[^}]*}|\[[^\]]*\]|.*?)(?=\n|$)/);
-            if (argsMatch && currentTool) {
-                try {
-                    currentTool.arguments = JSON.parse(argsMatch[1].trim());
-                } catch {
-                    currentTool.arguments = argsMatch[1].trim();
-                }
-            }
-
-            // Extract result (look for JSON-like structure or text after "Result:")
-            const resultMatch = text.match(/Result:\s*({[^}]*}|\[[^\]]*\]|.*?)(?=\n|$)/);
-            if (resultMatch && currentTool) {
-                try {
-                    currentTool.result = JSON.parse(resultMatch[1].trim());
-                } catch {
-                    currentTool.result = resultMatch[1].trim();
-                }
-            }
         });
 
         childProcess.stderr.on('data', (data) => {
@@ -426,14 +393,49 @@ app.post('/api/agent-tools', async (req, res) => {
         childProcess.on('close', (code) => {
             console.log(`[Demo 03] Process exited with code ${code}`);
 
-            // Save last tool if exists
-            if (currentTool && currentTool.name && currentTool.arguments && currentTool.result) {
-                toolCalls.push({
-                    name: currentTool.name,
-                    arguments: currentTool.arguments,
-                    result: currentTool.result
-                });
+            // DEBUG: Show full output to understand format
+            console.log(`[Demo 03] Full output length: ${output.length} chars`);
+            console.log(`[Demo 03] FULL Output:\n${output}\n--- END OUTPUT ---`);
+
+            // Parse tool calls from complete output buffer
+            const toolCalls: Array<{ name: string; arguments: any; result: any }> = [];
+
+            // Match each tool execution block - handle multi-line JSON objects
+            // console.log outputs JavaScript object notation, not JSON (no quotes on keys)
+            // Pattern: Executing tool: NAME\n   Arguments: {...}\n   Result: {...}
+            // Use [\s\S] instead of . to match across newlines, non-greedy up to "   Result:"
+            const toolPattern = /Executing tool: (\w+)\s+Arguments:\s*([\s\S]+?)\s+Result:\s*([\s\S]+?)(?=\n(?:Executing tool:|\n📊|💬|✅|\[TELEMETRY\]|$))/g;
+
+            console.log(`[Demo 03] Testing regex pattern against output...`);
+
+            let match;
+            while ((match = toolPattern.exec(output)) !== null) {
+                const [, name, argsStr, resultStr] = match;
+
+                console.log(`[Demo 03] Found match for tool: ${name}`);
+                console.log(`[Demo 03] Args string (${argsStr.length} chars): ${argsStr.substring(0, 100)}`);
+                console.log(`[Demo 03] Result string (${resultStr.length} chars): ${resultStr.substring(0, 100)}`);
+
+                try {
+                    // Agent now outputs proper JSON, so parse directly
+                    const args = JSON.parse(argsStr.trim());
+                    const result = JSON.parse(resultStr.trim());
+
+                    toolCalls.push({
+                        name: name,
+                        arguments: args,
+                        result: result
+                    });
+
+                    console.log(`[Demo 03] Successfully parsed tool call: ${name}`);
+                } catch (error) {
+                    console.error(`[Demo 03] Failed to parse tool call ${name}:`, error);
+                    console.error(`[Demo 03] Raw args (first 200): ${argsStr.substring(0, 200)}`);
+                    console.error(`[Demo 03] Raw result (first 200): ${resultStr.substring(0, 200)}`);
+                }
             }
+
+            console.log(`[Demo 03] Extracted ${toolCalls.length} tool calls from output`);
 
             if (code !== 0) {
                 if (!res.headersSent) {

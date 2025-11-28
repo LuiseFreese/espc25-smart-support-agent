@@ -3,7 +3,7 @@ import { TableStorageService } from '../services/TableStorageService';
 import { AIService } from '../services/AIService';
 
 /**
- * Create Ticket endpoint for Azure AI Foundry agent
+ * Create Ticket endpoint for Microsoft Foundry agent
  *
  * Creates a support ticket in Azure Table Storage
  * POST /api/ticket

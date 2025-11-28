@@ -4,7 +4,7 @@ exports.createTicket = createTicket;
 const TableStorageService_1 = require("../services/TableStorageService");
 const AIService_1 = require("../services/AIService");
 /**
- * Create Ticket endpoint for Azure AI Foundry agent
+ * Create Ticket endpoint for Microsoft Foundry agent
  *
  * Creates a support ticket in Azure Table Storage
  * POST /api/ticket

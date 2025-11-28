@@ -88,7 +88,7 @@ export async function GetOrderStatus(
   }
 }
 
-app.http('GetOrderStatus', {
+app.http('getorderstatus', {
   methods: ['GET'],
   authLevel: 'anonymous',
   handler: GetOrderStatus,

@@ -1,7 +1,7 @@
 # File Search Tool - Configuration Notes
 
 ## Overview
-The `file_search` tool is a GA cloud-based vector grounding feature in Azure AI Foundry.  
+The `file_search` tool is a GA cloud-based vector grounding feature in Microsoft Foundry.  
 It allows you to upload curated documents (PDFs, markdown, text) to a vector store, which the agent can query.
 
 ## When to Use File Search vs Azure AI Search
@@ -16,7 +16,7 @@ It allows you to upload curated documents (PDFs, markdown, text) to a vector sto
 
 ## Setup Instructions
 
-1. **Navigate to Azure AI Foundry portal**
+1. **Navigate to Microsoft Foundry portal**
    - Go to your AI Project
    - Select "Vector Stores" from the left menu
 

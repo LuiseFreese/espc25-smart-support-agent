@@ -165,7 +165,7 @@ Write-Host "  GetOrderStatus:   https://$funcAgents.azurewebsites.net/api/getord
 Write-Host "  CreateTicket:     https://$funcAgents.azurewebsites.net/api/createticket" -ForegroundColor Cyan
 
 Write-Host "`nNext Steps for Demo 08:" -ForegroundColor Yellow
-Write-Host "  1. Open Azure AI Foundry VS Code extension" -ForegroundColor Gray
+Write-Host "  1. Open Microsoft Foundry VS Code extension" -ForegroundColor Gray
 Write-Host "  2. Add 3 OpenAPI tools with 'Anonymous' authentication:" -ForegroundColor Gray
 Write-Host "     - triage (use demos/08-foundry-cloud-agent/agent/tools/triage-api.json)" -ForegroundColor Gray
 Write-Host "     - ticket (use demos/08-foundry-cloud-agent/agent/tools/ticket-api.json)" -ForegroundColor Gray

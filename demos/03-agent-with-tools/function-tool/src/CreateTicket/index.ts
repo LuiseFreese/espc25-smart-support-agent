@@ -69,7 +69,7 @@ export async function CreateTicket(
   }
 }
 
-app.http('CreateTicket', {
+app.http('createticket', {
   methods: ['POST'],
   authLevel: 'anonymous',
   handler: CreateTicket,

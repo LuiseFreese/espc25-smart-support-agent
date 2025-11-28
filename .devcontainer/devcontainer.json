@@ -1,7 +1,6 @@
 {
-  "name": "Azure AI Foundry Smart Support Agent",
+  "name": "Microsoft Foundry Smart Support Agent",
   "image": "mcr.microsoft.com/devcontainers/typescript-node:20-bullseye",
-
   "features": {
     "ghcr.io/devcontainers/features/azure-cli:1": {
       "version": "latest"
@@ -13,7 +12,6 @@
       "version": "20"
     }
   },
-
   "customizations": {
     "vscode": {
       "extensions": [
@@ -44,10 +42,11 @@
       }
     }
   },
-
   "postCreateCommand": "bash .devcontainer/post-create.sh",
-
-  "forwardPorts": [7071, 3000, 8080],
-
+  "forwardPorts": [
+    7071,
+    3000,
+    8080
+  ],
   "remoteUser": "node"
 }

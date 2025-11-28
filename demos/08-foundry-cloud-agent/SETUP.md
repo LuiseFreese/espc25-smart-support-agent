@@ -1,10 +1,10 @@
 # Demo 08 Setup Guide
 
-## ✅ Step 1: Install Azure AI Foundry Extension (COMPLETED)
+## ✅ Step 1: Install Microsoft Foundry Extension (COMPLETED)
 
 You should already have this installed. If not:
 1. Open VS Code Extensions (Ctrl+Shift+X)
-2. Search for "Azure AI Foundry"
+2. Search for "Microsoft Foundry"
 3. Install `ms-azuretools.vscode-azureaifoundry`
 
 ## ✅ Step 2: Files Updated with Your Azure Resources
@@ -21,7 +21,7 @@ Files updated:
 
 ## 📋 Step 3: Create File Search Vector Store
 
-1. **Open Azure AI Foundry Portal**
+1. **Open Microsoft Foundry Portal**
    ```
    https://ai.azure.com
    ```
@@ -55,7 +55,7 @@ Files updated:
 
 2. **Import Agent**
    - Press `Ctrl+Shift+P`
-   - Type: `Azure AI Foundry: Import Agent`
+   - Type: `Microsoft Foundry: Import Agent`
    - Select your AI Project
    - Confirm import
 
@@ -66,7 +66,7 @@ Files updated:
 ## 🧪 Step 5: Test in Playground
 
 ### Option A: VS Code Extension
-1. `Ctrl+Shift+P` → `Azure AI Foundry: Open Playground`
+1. `Ctrl+Shift+P` → `Microsoft Foundry: Open Playground`
 2. Select `cloud-support-agent`
 3. Try test prompts (see below)
 
@@ -174,4 +174,4 @@ You'll know it's working when:
 Check:
 - `README.md` — Full demo documentation
 - `agent/tools/file-search-notes.md` — File Search guide
-- [Azure AI Foundry Docs](https://learn.microsoft.com/azure/ai-studio/)
+- [Microsoft Foundry Docs](https://learn.microsoft.com/azure/ai-studio/)

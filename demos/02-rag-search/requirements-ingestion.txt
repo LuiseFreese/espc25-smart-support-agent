@@ -1,4 +1,4 @@
-# Python dependencies for Azure AI Foundry Smart Support Agent
+# Python dependencies for Microsoft Foundry Smart Support Agent
 # Install: pip install -r requirements.txt
 
 # Azure SDK

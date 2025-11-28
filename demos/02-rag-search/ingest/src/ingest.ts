@@ -170,7 +170,7 @@ async function uploadDocuments(documents: Document[]): Promise<void> {
   for (let i = 0; i < documents.length; i++) {
     const doc = documents[i];
     console.log(`  [${i + 1}/${documents.length}] Generating embedding for: ${doc.id}`);
-    
+
     let retries = 0;
     const maxRetries = 5;
     while (retries < maxRetries) {

@@ -1,6 +1,6 @@
-# Azure AI Foundry Smart Support Agent
+# Microsoft Foundry Smart Support Agent
 
-Event-driven IT support system that automatically processes support emails using Azure AI Foundry, Azure Communication Services, and Graph API webhooks.
+Event-driven IT support system that automatically processes support emails using Microsoft Foundry, Azure Communication Services, and Graph API webhooks.
 
 ## Architecture
 
@@ -130,7 +130,7 @@ az deployment sub create \
 ```
 
 **What gets deployed:**
-- Azure AI Foundry (AI Hub + Project)
+- Microsoft Foundry (AI Hub + Project)
 - Azure OpenAI (gpt-5.1-chat, text-embedding-3-large)
 - Azure AI Search (Standard tier)
 - Azure Functions (Node.js 20 + Python 3.11)
@@ -188,29 +188,29 @@ Send email to your support address:
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| No email response | Run `.\post-deploy.ps1` to link domain and deploy code |
-| RAG returns 0.3 confidence | RAG_API_KEY missing - re-run `.\setup-graph-webhook.ps1` |
-| "DomainNotLinked" error | Re-run `.\deploy.ps1` or check Communication Services manually |
-| Multiple duplicate emails | Deploy latest code with EmailMessageId deduplication |
-| Webhook not processing | Check subscription: `GET /api/managesubscription` |
-| Function logs show errors | Check Application Insights in Azure Portal |
+| Issue                      | Solution                                                       |
+| -------------------------- | -------------------------------------------------------------- |
+| No email response          | Run `.\post-deploy.ps1` to link domain and deploy code         |
+| RAG returns 0.3 confidence | RAG_API_KEY missing - re-run `.\setup-graph-webhook.ps1`       |
+| "DomainNotLinked" error    | Re-run `.\deploy.ps1` or check Communication Services manually |
+| Multiple duplicate emails  | Deploy latest code with EmailMessageId deduplication           |
+| Webhook not processing     | Check subscription: `GET /api/managesubscription`              |
+| Function logs show errors  | Check Application Insights in Azure Portal                     |
 
 ## Configuration
 
 All settings auto-configured by `setup-graph-webhook.ps1`:
 
-| Variable | Purpose | Set By |
-|----------|---------|--------|
-| `GRAPH_CLIENT_ID` | App registration ID | setup-graph-webhook.ps1 |
-| `GRAPH_CLIENT_SECRET` | App secret | setup-graph-webhook.ps1 |
-| `GRAPH_TENANT_ID` | M365 tenant ID | setup-graph-webhook.ps1 |
-| `SUPPORT_EMAIL_ADDRESS` | Email to monitor | setup-graph-webhook.ps1 |
-| `RAG_ENDPOINT` | RAG function URL | setup-graph-webhook.ps1 |
-| `RAG_API_KEY` | RAG auth key | setup-graph-webhook.ps1 ⭐ |
-| `COMMUNICATION_SERVICES_CONNECTION_STRING` | Email sending | setup-graph-webhook.ps1 |
-| `COMMUNICATION_SERVICES_SENDER_ADDRESS` | From address | setup-graph-webhook.ps1 |
+| Variable                                   | Purpose             | Set By                    |
+| ------------------------------------------ | ------------------- | ------------------------- |
+| `GRAPH_CLIENT_ID`                          | App registration ID | setup-graph-webhook.ps1   |
+| `GRAPH_CLIENT_SECRET`                      | App secret          | setup-graph-webhook.ps1   |
+| `GRAPH_TENANT_ID`                          | M365 tenant ID      | setup-graph-webhook.ps1   |
+| `SUPPORT_EMAIL_ADDRESS`                    | Email to monitor    | setup-graph-webhook.ps1   |
+| `RAG_ENDPOINT`                             | RAG function URL    | setup-graph-webhook.ps1   |
+| `RAG_API_KEY`                              | RAG auth key        | setup-graph-webhook.ps1 ⭐ |
+| `COMMUNICATION_SERVICES_CONNECTION_STRING` | Email sending       | setup-graph-webhook.ps1   |
+| `COMMUNICATION_SERVICES_SENDER_ADDRESS`    | From address        | setup-graph-webhook.ps1   |
 
 ## Maintenance
 
@@ -311,7 +311,7 @@ Both use real Microsoft Fluent UI components with progressive result display.
 
 ## Additional Resources
 
-- [Azure AI Foundry Documentation](https://learn.microsoft.com/azure/ai-studio/)
+- [Microsoft Foundry Documentation](https://learn.microsoft.com/azure/ai-studio/)
 - [Azure OpenAI Service](https://learn.microsoft.com/azure/ai-services/openai/)
 - [Azure AI Search](https://learn.microsoft.com/azure/search/)
 - [Microsoft Graph Webhooks](https://learn.microsoft.com/graph/webhooks)

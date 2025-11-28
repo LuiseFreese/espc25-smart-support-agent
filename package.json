@@ -1,7 +1,7 @@
 {
   "name": "smart-agents-foundry",
   "version": "1.0.0",
-  "description": "Azure AI Foundry Smart Support Agent - Demo repository",
+  "description": "Microsoft Foundry Smart Support Agent - Demo repository",
   "scripts": {
     "demo01": "cd demos/01-triage-promptflow && pf flow test -f flow.dag.yaml --inputs ticket_text=\"VPN disconnects every 5 minutes\"",
     "demo02:ingest": "cd demos/02-rag-search/ingest && npm run dev",

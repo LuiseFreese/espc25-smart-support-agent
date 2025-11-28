@@ -90,7 +90,7 @@ pf flow test -f flow.dag.yaml \
 
 ## How to Test This Approach (For Learning)
 
-**In Azure AI Foundry Playground:**
+**In Microsoft Foundry Playground:**
 1. Navigate to Chat Playground
 2. Select `gpt-5.1-chat` deployment
 3. Copy system prompt from `prompts/classify.jinja2`
@@ -99,18 +99,18 @@ pf flow test -f flow.dag.yaml \
 
 **Why This Is Good for Teaching:**
 - Shows prompt engineering in action
-- Demonstrates Azure AI Foundry Playground
+- Demonstrates Microsoft Foundry Playground
 - Illustrates the AI approach before explaining why we chose keywords
 
 ## Comparison: AI vs Keyword Approach
 
-| Aspect | AI (This Demo) | Keywords (Demo 04 Production) |
-|--------|----------------|-------------------------------|
-| **Accuracy** | 85-95% | 100% (known patterns) |
-| **Speed** | 1-2 seconds | <10ms |
-| **Cost** | ~$3/month | $0 |
-| **Flexibility** | Handles variations | Exact matches only |
-| **Production Status** | ❌ Reference only | ✅ Deployed |
+| Aspect                | AI (This Demo)     | Keywords (Demo 04 Production) |
+| --------------------- | ------------------ | ----------------------------- |
+| **Accuracy**          | 85-95%             | 100% (known patterns)         |
+| **Speed**             | 1-2 seconds        | <10ms                         |
+| **Cost**              | ~$3/month          | $0                            |
+| **Flexibility**       | Handles variations | Exact matches only            |
+| **Production Status** | ❌ Reference only   | ✅ Deployed                    |
 
 ## When You'd Use AI Triage
 
@@ -147,7 +147,7 @@ pf flow test -f flow.dag.yaml \
 **How to use this demo in your session:**
 
 1. **Show the Problem:** "We need to classify support tickets"
-2. **Show AI Approach:** Demo this in Azure AI Foundry Playground (5 min)
+2. **Show AI Approach:** Demo this in Microsoft Foundry Playground (5 min)
 3. **Explain the Trade-off:** Show comparison table above
 4. **Reveal Production Choice:** "We chose keywords for THIS use case"
 5. **Show Production Code:** Demo 04 `AIService.ts` keyword logic
@@ -168,13 +168,13 @@ Tested LLM-based classification with 5 diverse support scenarios using Azure Ope
 
 #### Test Results
 
-| Test Case | Category | Priority | Status |
-|-----------|----------|----------|---------|
-| My VPN disconnects every 5 minutes | Technical | Medium | ✅ Perfect |
-| I can't reset my password, account is locked | Account | High | ✅ Perfect |
-| I was charged twice for my subscription | Billing | High | ⚠️ Priority: Expected Medium |
-| Need access to the Finance shared folder | Access | Medium | ✅ Perfect |
-| URGENT: Entire office lost internet connection | Technical | High | ✅ Perfect |
+| Test Case                                      | Category  | Priority | Status                      |
+| ---------------------------------------------- | --------- | -------- | --------------------------- |
+| My VPN disconnects every 5 minutes             | Technical | Medium   | ✅ Perfect                   |
+| I can't reset my password, account is locked   | Account   | High     | ✅ Perfect                   |
+| I was charged twice for my subscription        | Billing   | High     | ⚠️ Priority: Expected Medium |
+| Need access to the Finance shared folder       | Access    | Medium   | ✅ Perfect                   |
+| URGENT: Entire office lost internet connection | Technical | High     | ✅ Perfect                   |
 
 **Accuracy Metrics**:
 - **Category Accuracy**: 100% (5/5 correct)
@@ -196,10 +196,10 @@ Tested LLM-based classification with 5 diverse support scenarios using Azure Ope
 - Cost-effective: ~$0.0001 per ticket
 
 **Prompt Flow Notes**:
-- ⚠️ Flow definition exists (`flow.dag.yaml`) but **not deployed to Azure AI Foundry**
+- ⚠️ Flow definition exists (`flow.dag.yaml`) but **not deployed to Microsoft Foundry**
 - Classification logic validated using direct Azure OpenAI SDK calls
 - Jinja2 templates updated (system prompt embedded in classify.jinja2)
-- To deploy: Use Azure AI Foundry portal or `az ml` CLI commands
+- To deploy: Use Microsoft Foundry portal or `az ml` CLI commands
 
 ### Test Command
 
@@ -229,7 +229,7 @@ python tests/test-demo01-triage.py
 
 ### Deployment to Prompt Flow (Optional)
 
-To deploy this as a Prompt Flow in Azure AI Foundry:
+To deploy this as a Prompt Flow in Microsoft Foundry:
 
 ```bash
 # 1. Create workspace connection

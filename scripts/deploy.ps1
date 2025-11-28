@@ -1,6 +1,7 @@
 # Complete Deployment Script
-# Deploys entire Azure AI Foundry Smart Support Agent system from scratch
+# Deploys entire Microsoft Foundry Smart Support Agent system from scratch
 # Works in ANY tenant without manual intervention
+# Duration: ~60-75 minutes (includes infrastructure, functions, knowledge base, demos UI)
 # Usage: .\scripts\deploy.ps1 -SubscriptionId <sub-id> -SupportEmail "support@yourdomain.com"
 
 param(
@@ -44,11 +45,12 @@ function Invoke-WithRetry {
 }
 
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║  Azure AI Foundry Smart Support Agent - Full Deployment   ║" -ForegroundColor Cyan
+Write-Host "║  Microsoft Foundry Smart Support Agent - Full Deployment  ║" -ForegroundColor Cyan
+Write-Host "║  Estimated Duration: 60-75 minutes                         ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
 
 # Force fresh login to ensure authentication
-Write-Host "[0/10] Ensuring fresh Azure authentication..." -ForegroundColor Cyan
+Write-Host "[0/13] Ensuring fresh Azure authentication..." -ForegroundColor Cyan
 try {
     az logout 2>$null
     Write-Host "  Logged out from previous session" -ForegroundColor Gray
@@ -71,7 +73,7 @@ Write-Host "  Resource Group: $ResourceGroup" -ForegroundColor Gray
 Write-Host "  Support Email: $SupportEmail`n" -ForegroundColor Gray
 
 # Validate prerequisites
-Write-Host "[1/10] Validating prerequisites..." -ForegroundColor Yellow
+Write-Host "[1/13] Validating prerequisites..." -ForegroundColor Yellow
 
 # Check Azure CLI
 try {
@@ -101,7 +103,7 @@ try {
 }
 
 # Set Azure subscription
-Write-Host "`n[2/10] Setting Azure subscription..." -ForegroundColor Yellow
+Write-Host "`n[2/13] Setting Azure subscription..." -ForegroundColor Yellow
 az account set --subscription $SubscriptionId
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Failed to set subscription. Check subscription ID and permissions." -ForegroundColor Red
@@ -111,7 +113,7 @@ $tenantId = az account show --query "tenantId" -o tsv
 Write-Host "✓ Subscription set (Tenant: $tenantId)" -ForegroundColor Green
 
 # Purge soft-deleted Cognitive Services resources
-Write-Host "`n[3/10] Checking for soft-deleted resources..." -ForegroundColor Yellow
+Write-Host "`n[3/13] Checking for soft-deleted resources..." -ForegroundColor Yellow
 $deletedVaults = $null
 $deletedAccounts = $null
 
@@ -166,7 +168,7 @@ try {
 }
 
 # Deploy Bicep infrastructure
-Write-Host "`n[4/10] Deploying Azure infrastructure (10-15 min)..." -ForegroundColor Yellow
+Write-Host "`n[4/13] Deploying Azure infrastructure (10-15 min)..." -ForegroundColor Yellow
 $infraPath = Join-Path $PSScriptRoot "..\infra"
 Push-Location $infraPath
 
@@ -296,7 +298,7 @@ if ($functionAppName) {
 }
 
 # Link Communication Services domain
-Write-Host "`n[5/10] Configuring Communication Services..." -ForegroundColor Yellow
+Write-Host "`n[5/13] Configuring Communication Services..." -ForegroundColor Yellow
 
 $commServicesName = az resource list `
     --resource-group $ResourceGroup `
@@ -478,7 +480,7 @@ Write-Host "  ✓ Demo 07 .env file configured" -ForegroundColor Green
 
 # Deploy Function Apps (Demo 02 RAG + Demo 04 Agents)
 # Deploy Function Apps
-Write-Host "`n[6/10] Deploying Function code...\" -ForegroundColor Yellow
+Write-Host "`n[6/13] Deploying Function code...\" -ForegroundColor Yellow
 
 # Get both function apps
 $funcAgents = az functionapp list `
@@ -761,7 +763,7 @@ if (-not $storageAccountName) {
 }
 
 # Setup Microsoft Graph Webhook
-Write-Host "`n[7/10] Setting up Microsoft Graph webhook..." -ForegroundColor Yellow
+Write-Host "`n[7/13] Setting up Microsoft Graph webhook..." -ForegroundColor Yellow
 $setupScript = Join-Path $PSScriptRoot "setup-graph-webhook.ps1"
 
 if (Test-Path $setupScript) {
@@ -782,7 +784,7 @@ if (Test-Path $setupScript) {
 }
 
 # Ingest Knowledge Base (moved here to give OpenAI endpoints maximum time to be ready)
-Write-Host "`n[8/10] Ingesting knowledge base documents..." -ForegroundColor Yellow
+Write-Host "`n[8/13] Ingesting knowledge base documents..." -ForegroundColor Yellow
 
 Write-Host "  Search: $searchName" -ForegroundColor Gray
 Write-Host "  OpenAI: $openaiName" -ForegroundColor Gray
@@ -894,7 +896,7 @@ if (-not $deploymentsReady) {
 }
 
 # Verify Deployment
-Write-Host "`n[9/10] Verifying deployment..." -ForegroundColor Yellow
+Write-Host "`n[9/13] Verifying deployment..." -ForegroundColor Yellow
 
 # Test anonymous endpoints
 Write-Host "  Testing anonymous endpoints..." -ForegroundColor Cyan
@@ -983,8 +985,8 @@ Write-Host "  • Session guide: docs/SESSION-STORYLINE.md" -ForegroundColor Whi
 Write-Host "  • Technical reference: docs/DEMO-OVERVIEW.md" -ForegroundColor White
 Write-Host "  • Architecture: docs/AUTHENTICATION-ARCHITECTURE.md`n" -ForegroundColor White
 
-# [10/10] Final Step: Grant Admin Consent (Interactive)
-Write-Host "`n[10/10] Final Configuration: Admin Consent Required" -ForegroundColor Yellow
+# [10/13] Final Step: Grant Admin Consent (Interactive)
+Write-Host "`n[10/13] Final Configuration: Admin Consent Required" -ForegroundColor Yellow
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
 Write-Host "║  Grant Admin Consent (Global Administrator Required)      ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
@@ -1078,7 +1080,7 @@ if ($graphAppId) {
 # STEP 12: Deploy Demos UI Backend (Optional)
 # ============================================================================
 
-Write-Host "`n📱 Step 12/13: Deploying Demos UI Backend to App Service..." -ForegroundColor Cyan
+Write-Host "`n[11/13] Deploying Demos UI Backend to App Service..." -ForegroundColor Cyan
 
 # Check if App Service Plan exists
 $appServicePlan = az appservice plan list --resource-group $ResourceGroup --query "[?name=='asp-demos-backend'].name" -o tsv 2>$null
@@ -1242,7 +1244,7 @@ Pop-Location
 # STEP 13: Deploy Fluent UI Frontend to Static Web App
 # ============================================================================
 
-Write-Host "`n🌐 Step 13/13: Deploying Fluent UI Frontend to Static Web App..." -ForegroundColor Cyan
+Write-Host "`n[12/13] Deploying Fluent UI Frontend to Static Web App..." -ForegroundColor Cyan
 
 # Get Static Web App deployment token
 $swaName = "smart-agents-demo-ui"
@@ -1306,6 +1308,7 @@ VITE_RAG_API_BASE_URL=$backendUrl
     Write-Host "  The App Service backend at https://$appName.azurewebsites.net can still serve the demos" -ForegroundColor Gray
 }
 
+Write-Host "`n[13/13] Deployment complete!\" -ForegroundColor Green
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Green
 Write-Host "║  Deployment Complete - System Ready!                       ║" -ForegroundColor Green
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Green
