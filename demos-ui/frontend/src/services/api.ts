@@ -1,7 +1,9 @@
 // Centralized API service for all demo endpoints
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
-const RAG_API_BASE_URL = import.meta.env.VITE_RAG_API_BASE_URL || 'http://localhost:7071';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 
+  (import.meta.env.PROD ? window.location.origin : 'http://localhost:3000');
+const RAG_API_BASE_URL = import.meta.env.VITE_RAG_API_BASE_URL || 
+  (import.meta.env.PROD ? window.location.origin : 'http://localhost:7071');
 
 export const apiService = {
   // Demo 01: Triage

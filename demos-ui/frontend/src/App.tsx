@@ -49,9 +49,11 @@ import { Demo03AgentTools } from './components/demos/Demo03AgentTools';
 import { Demo06AgenticRetrieval } from './components/demos/Demo06AgenticRetrieval';
 import { Demo07MultiAgent } from './components/demos/Demo07MultiAgent';
 
-// API Configuration - use environment variables for production
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
-const RAG_API_BASE_URL = import.meta.env.VITE_RAG_API_BASE_URL || 'http://localhost:7071';
+// API Configuration - use same origin in production, localhost in development
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 
+  (import.meta.env.PROD ? window.location.origin : 'http://localhost:3001');
+const RAG_API_BASE_URL = import.meta.env.VITE_RAG_API_BASE_URL || 
+  (import.meta.env.PROD ? window.location.origin : 'http://localhost:7071');
 
 const useStyles = makeStyles({
   container: {

@@ -51,12 +51,13 @@ export async function runTicket(message: string, category?: string): Promise<Age
                 CustomerEmail: 'demo-user@example.com',  // Placeholder - no real email
                 AIResponse: '',  // Will be filled by RAG agent
                 TicketID: ticketId,
-                Confidence: 0.0,
+                Confidence: 0,  // Will be updated by RAG agent
                 CreatedBy: 'Multi-Agent Orchestrator',
                 CreatedAt: new Date().toISOString()
             };
 
             await tableClient.createEntity(entity);
+            console.log(`[DEBUG] Created ticket entity with rowKey: ${rowKey}, TicketID: ${ticketId}`);
 
             return {
                 text: `Created ticket ${ticketId} for your issue. Our support team will review it shortly.`,
@@ -106,6 +107,8 @@ export async function updateTicketWithAIResponse(
         return;
     }
 
+    console.log(`[DEBUG] Updating ticket ${ticketId} with AI response (confidence: ${confidence}%)`);
+
     try {
         const credential = new AzureNamedKeyCredential(storageAccountName, storageAccountKey);
         const tableClient = new TableClient(
@@ -119,26 +122,34 @@ export async function updateTicketWithAIResponse(
             queryOptions: { filter: `TicketID eq '${ticketId}'` }
         });
 
+        let updated = false;
         for await (const entity of entities) {
             // Ensure partitionKey and rowKey are strings
             if (!entity.partitionKey || !entity.rowKey) {
-                console.error('Entity missing partitionKey or rowKey');
+                console.error('[ERROR] Entity missing partitionKey or rowKey');
                 continue;
             }
 
-            // Update the entity with AI response
+            console.log(`[DEBUG] Found ticket entity with rowKey: ${entity.rowKey}`);
+
+            // Update the entity with AI response - must include all required fields for Merge
             const updatedEntity = {
                 partitionKey: entity.partitionKey as string,
                 rowKey: entity.rowKey as string,
                 AIResponse: aiResponse,
-                Confidence: confidence
+                Confidence: confidence  // Integer type, not float
             };
 
             await tableClient.updateEntity(updatedEntity, 'Merge');
-            console.log(`[DEBUG] Updated ticket ${ticketId} with AI response (confidence: ${confidence})`);
+            console.log(`[SUCCESS] Updated ticket ${ticketId} with AI response and confidence ${confidence}%`);
+            updated = true;
             break; // Only update first match
         }
+
+        if (!updated) {
+            console.error(`[ERROR] No ticket found with TicketID: ${ticketId}`);
+        }
     } catch (error) {
-        console.error('Failed to update ticket with AI response:', error);
+        console.error('[ERROR] Failed to update ticket with AI response:', error);
     }
 }

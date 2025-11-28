@@ -1,6 +1,6 @@
-# Microsoft Foundry Smart Support Agent
+# Azure and OpenAI Smart Support Agent
 
-Event-driven IT support system that automatically processes support emails using Microsoft Foundry, Azure Communication Services, and Graph API webhooks.
+Event-driven IT support system that automatically processes support emails using Azure OpenAI, Azure Communication Services, and Graph API webhooks.
 
 ## Architecture
 
@@ -55,11 +55,13 @@ graph TB
 This project includes 5 progressive demonstrations:
 
 1. **Demo 01: AI Triage** - Keyword-based classification (Network/Access/Billing/Software)
-2. **Demo 02: Simple RAG** - Basic retrieval-augmented generation with Azure AI Search
+2. **Demo 02: RAG Search with Voice** - Retrieval-augmented generation with Azure AI Search
+   - **Voice Integration**: 🎤 Bidirectional voice with Azure Speech (STT + TTS)
    - **Streaming Toggle**: Enable real-time token-by-token response streaming
+   - **Multi-Modal**: Image upload for visual analysis
 3. **Demo 03: Agent with Tools** - Function calling patterns for extensibility
 4. **Demo 06: Agentic Retrieval** - Query planning with parallel search fanout
-5. **Demo 07: Multi-Agent Orchestration** - Specialized agents working together |
+5. **Demo 07: Multi-Agent Orchestration** - Specialized agents working together
 
 **Demo 05 - Copilot Studio Plugin**: Standalone REST API that exposes the triage classification as a Copilot Studio action. Includes OpenAPI spec, authentication setup, and agent configuration. [Setup Guide →](demos/05-triage-plugin/COPILOT-STUDIO-SETUP.md)
 
@@ -67,11 +69,20 @@ This project includes 5 progressive demonstrations:
 
 ## Quick Start
 
-**Single-command deployment (15 minutes):**
+**Prerequisites:** Docker Desktop (for voice-enabled demos)
+
+**Single-command deployment (60-75 minutes):**
 
 ```powershell
 .\scripts\deploy.ps1 -SubscriptionId "<your-sub-id>" -SupportEmail "support@yourdomain.com"
 ```
+
+**What gets deployed:**
+- ✅ All infrastructure (OpenAI, Search, Speech Services, Functions, Container Apps)
+- ✅ Knowledge base ingestion (11 docs)
+- ✅ Voice-enabled demos UI (Docker container with FFmpeg)
+- ✅ Email automation system (Graph webhooks)
+- ✅ All 7 demos ready to use
 <details>
 <summary><b>Manual step-by-step deployment (click to expand)</b></summary>
 

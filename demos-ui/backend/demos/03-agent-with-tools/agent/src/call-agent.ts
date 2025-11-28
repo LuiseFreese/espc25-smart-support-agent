@@ -10,7 +10,7 @@ const OPENAI_ENDPOINT = process.env.AZURE_OPENAI_ENDPOINT!;
 const OPENAI_API_KEY = process.env.AZURE_OPENAI_API_KEY;
 const OPENAI_DEPLOYMENT = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-1-chat';
 const OPENAI_API_VERSION = process.env.AZURE_OPENAI_API_VERSION || '2024-08-01-preview';
-const FUNCTION_BASE_URL = process.env.AZURE_FUNCTION_APP_URL || 'https://func-agents-dw7z4hg4ssn2k.azurewebsites.net/api';
+const FUNCTION_BASE_URL = process.env.AZURE_FUNCTION_APP_URL || 'https://func-agents-m4ia3p7llrr4u.azurewebsites.net/api';
 const USE_MANAGED_IDENTITY = process.env.USE_MANAGED_IDENTITY === 'true';
 
 // Debug: Check if endpoint is loaded
@@ -146,7 +146,7 @@ async function executeToolCall(toolCall: ToolCall): Promise<string> {
   let result: any;
 
   if (name === 'getOrderStatus') {
-    const response = await fetch(`${FUNCTION_BASE_URL}/GetOrderStatus?orderId=${args.orderId}`);
+    const response = await fetch(`${FUNCTION_BASE_URL}/getorderstatus?orderId=${args.orderId}`);
 
     if (!response.ok) {
       return JSON.stringify({

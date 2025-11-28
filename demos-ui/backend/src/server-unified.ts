@@ -6,13 +6,27 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { spawn } from 'child_process';
+import fs from 'fs';
+import ffmpeg from 'fluent-ffmpeg';
+import os from 'os';
 
 // Get __dirname first (needed for path.join below)
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+// Configure FFmpeg path (for Windows WinGet installation)
+if (os.platform() === 'win32') {
+  const userProfile = process.env.USERPROFILE || process.env.HOME;
+  const ffmpegPath = path.join(userProfile!, 'AppData', 'Local', 'Microsoft', 'WinGet', 'Packages', 'Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe', 'ffmpeg-8.0.1-full_build', 'bin', 'ffmpeg.exe');
+  if (fs.existsSync(ffmpegPath)) {
+    ffmpeg.setFfmpegPath(ffmpegPath);
+    console.log('✅ FFmpeg configured:', ffmpegPath);
+  }
+}
+
 // Load environment variables from multiple .env files
-dotenv.config(); // Load from demos-ui/backend/.env
+const envPath = path.join(__dirname, '../.env');
+dotenv.config({ path: envPath });
 dotenv.config({ path: path.join(__dirname, '../../../demos/07-multi-agent-orchestration/.env') }); // Load Demo 07 .env
 
 // Demo 06 imports
@@ -20,29 +34,40 @@ import { planQueries } from './queryPlanning.js';
 import { runSearchFanout } from './searchFanout.js';
 import { mergeResults } from './mergeResults.js';
 
+// Voice search route
+// import voiceSearchRouter from './routes/voiceSearch.js';
+
 // Demo 07 imports (optional - works both locally and in cloud when demos are deployed)
 let runMultiAgentOrchestrator: any = null;
 
-// Async initialization for Demo 07
+// Async initialization for Demo 07 (fully optional - won't break if not present)
 (async () => {
     try {
-        // Try local/development path first, then deployment path
-        let demo07Module;
-        try {
-            demo07Module = await import('../../../demos/07-multi-agent-orchestration/dist/index.js');
-        } catch {
+        // Use dynamic path construction to prevent TypeScript compile-time path validation
+        const paths = [
+            '../../../demos/07-multi-agent-orchestration/dist/index.js',
+            '../demos/07-multi-agent-orchestration/dist/index.js'
+        ];
+        
+        let demo07Module = null;
+        for (const pathStr of paths) {
             try {
-                // In Azure deployment, demos are copied alongside backend dist
-                // @ts-ignore - path may not exist at compile time
-                demo07Module = await import('../demos/07-multi-agent-orchestration/dist/index.js');
-            } catch {
-                throw new Error('Demo 07 not found in any path');
+                // Dynamically construct import to bypass TypeScript validation
+                demo07Module = await Function(`return import('${pathStr}')`)();
+                break;
+            } catch (e) {
+                continue;
             }
         }
+        
+        if (!demo07Module) {
+            throw new Error('Demo 07 not found in any path');
+        }
+        
         runMultiAgentOrchestrator = demo07Module.runMultiAgentOrchestrator;
         console.log('✅ Demo 07 multi-agent orchestration loaded');
     } catch (error) {
-        console.log('⚠️  Demo 07 not available:', error instanceof Error ? error.message : String(error));
+        console.log('⚠️  Demo 07 not available (this is normal for voice-only deployment):', error instanceof Error ? error.message : String(error));
     }
 })();
 
@@ -68,6 +93,21 @@ function checkRateLimit(): boolean {
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Configure multer for audio file uploads (for voice search)
+const audioUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB max
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('audio/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only audio files are allowed'));
+    }
+  },
+});
+
 // Configure multer for image uploads (memory storage)
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -87,8 +127,356 @@ const upload = multer({
 app.use(cors());
 app.use(express.json());
 
-// Serve built Fluent UI React app (from frontend/dist)
-app.use(express.static(path.join(__dirname, '../frontend-dist')));
+// Test voice endpoint
+app.get('/api/voice-test', (req, res) => {
+  console.log('Voice test endpoint called!');
+  res.json({
+    message: 'Voice router is working!',
+    speechKeyAvailable: !!process.env.AZURE_SPEECH_KEY,
+    speechRegion: process.env.AZURE_SPEECH_REGION || 'swedencentral',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Voice search endpoint (inline to avoid import issues)
+app.post('/api/voice-search', audioUpload.single('audio'), async (req, res) => {
+  console.log('🎤 Voice search request received');
+  console.log('   File:', req.file ? `${req.file.originalname} (${req.file.size} bytes)` : 'NO FILE');
+  console.log('   Speech Key Available:', !!process.env.AZURE_SPEECH_KEY);
+
+  try {
+    if (!req.file) {
+      console.log('❌ No audio file provided');
+      return res.status(400).json({ error: 'No audio file provided' });
+    }
+
+    if (!process.env.AZURE_SPEECH_KEY) {
+      console.log('❌ Azure Speech service not configured');
+      return res.status(500).json({ error: 'Azure Speech service not configured' });
+    }
+
+    // Step 1: Convert WebM to WAV format and transcribe
+    let transcription: string;
+    try {
+      console.log('🔄 Converting audio and transcribing...');
+      const speechSDK = await import('microsoft-cognitiveservices-speech-sdk');
+      transcription = await convertAndTranscribe(req.file.buffer, speechSDK);
+      console.log('✅ Transcribed:', transcription);
+
+      if (!transcription) {
+        return res.status(400).json({ error: 'Could not transcribe audio' });
+      }
+    } catch (error) {
+      console.error('❌ STT Error:', error);
+      return res.status(500).json({ error: 'Speech recognition failed: ' + (error as Error).message });
+    }
+
+    // Step 2: Search knowledge base directly using Azure AI Search
+    let ragResponse: any = {};
+    try {
+      console.log('🔍 Searching knowledge base...');
+      
+      // Use Azure AI Search directly (more reliable than external RAG function)
+      const { AzureOpenAI } = await import('openai');
+      const { SearchClient, AzureKeyCredential } = await import('@azure/search-documents');
+
+      // Initialize clients
+      const searchClient = new SearchClient(
+        process.env.AZURE_AI_SEARCH_ENDPOINT!,
+        process.env.AZURE_AI_SEARCH_INDEX || 'kb-support',
+        new AzureKeyCredential(process.env.AZURE_AI_SEARCH_API_KEY!)
+      );
+
+      // Initialize Azure OpenAI client (single client, specify deployment per API call)
+      const openai = new AzureOpenAI({
+        endpoint: process.env.AZURE_OPENAI_ENDPOINT,
+        apiKey: process.env.AZURE_OPENAI_API_KEY,
+        apiVersion: '2024-08-01-preview'
+      });
+
+      // Generate embedding for the question using embedding deployment
+      const embeddingResponse = await openai.embeddings.create({
+        input: transcription,
+        model: 'text-embedding-3-large'  // This is the deployment name
+      });
+      const questionEmbedding = embeddingResponse.data[0].embedding;
+
+      // Hybrid search (vector + semantic)
+      const searchResults = await searchClient.search(transcription, {
+        vectorSearchOptions: {
+          queries: [{
+            kind: 'vector',
+            vector: questionEmbedding,
+            kNearestNeighborsCount: 50,
+            fields: ['contentVector']
+          }]
+        },
+        queryType: 'semantic',
+        semanticSearchOptions: {
+          configurationName: 'semantic-config'
+        },
+        top: 3,
+        select: ['content', 'title']  // Only select fields that exist in the index
+      });
+
+      // Collect results
+      const results: any[] = [];
+      for await (const result of searchResults.results) {
+        const doc: any = result.document;
+        results.push({
+          content: doc.content,
+          title: doc.title,
+          score: result.rerankerScore || result.score
+        });
+      }
+
+      if (results.length === 0) {
+        ragResponse = {
+          answer: `I heard you ask: "${transcription}". Unfortunately, I couldn't find relevant information in the knowledge base. Please contact support directly.`,
+          confidence: 0.2,
+          sources: [],
+          passages: []
+        };
+      } else {
+        // Generate answer using top results
+        const context = results.map(r => r.content).join('\n\n');
+        const chatResponse = await openai.chat.completions.create({
+          model: process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-1-chat',  // This is the chat deployment name
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a helpful IT support assistant. Answer based on the provided context. Be concise and helpful.'
+            },
+            {
+              role: 'user',
+              content: `Context:\n${context}\n\nQuestion: ${transcription}\n\nProvide a clear, helpful answer based on the context above.`
+            }
+          ],
+          max_completion_tokens: 300
+        });
+
+        const topScore = results[0]?.score || 0;
+        const confidence = topScore >= 3.0 ? 0.95 : topScore >= 2.5 ? 0.85 : topScore >= 2.0 ? 0.75 : 0.60;
+
+        ragResponse = {
+          answer: chatResponse.choices[0].message.content,
+          confidence,
+          sources: results.map(r => r.title),
+          passages: results.map(r => ({
+            title: r.title,
+            content: r.content.substring(0, 500)
+          }))
+        };
+      }
+
+      console.log('✅ Knowledge base search complete');
+      console.log('📊 Response:', JSON.stringify({
+        answer: ragResponse.answer?.substring(0, 100) + '...',
+        confidence: ragResponse.confidence,
+        sources: ragResponse.sources,
+        passageCount: ragResponse.passages?.length
+      }, null, 2));
+    } catch (error) {
+      console.error('❌ Search Error:', error);
+      ragResponse = {
+        answer: `I heard you say: "${transcription}". However, I'm having trouble accessing the knowledge base right now. Please contact support directly.`,
+        confidence: 0.3,
+        sources: [],
+        passages: []
+      };
+    }
+
+    // Step 3: Synthesize speech from answer
+    let audioUrl: string | undefined;
+    try {
+      if (ragResponse.answer) {
+        console.log('🔊 Synthesizing speech from answer...');
+        const speechSDK = await import('microsoft-cognitiveservices-speech-sdk');
+        const audioPath = await synthesizeSpeech(ragResponse.answer, speechSDK);
+        audioUrl = `/audio/${path.basename(audioPath)}`;
+        console.log('✅ Audio synthesized:', audioUrl);
+      }
+    } catch (ttsError) {
+      console.error('❌ TTS Error:', ttsError);
+      // Continue without audio if TTS fails
+    }
+
+    // Step 4: Return response with audio
+    const responseData = {
+      transcription,
+      answer: ragResponse.answer || 'No answer found',
+      confidence: ragResponse.confidence || 0.5,
+      sources: ragResponse.sources,
+      passages: ragResponse.passages,
+      audioUrl
+    };
+    console.log('📤 Sending response to frontend');
+    res.json(responseData);
+
+  } catch (error) {
+    console.error('❌ Voice search error:', error);
+    res.status(500).json({ error: 'Voice search processing failed: ' + (error as Error).message });
+  }
+});
+
+// Helper: Convert WebM to WAV and transcribe (combined to use file-based recognition)
+async function convertAndTranscribe(webmBuffer: Buffer, speechSDK: any): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const tempWebmPath = path.join(__dirname, `temp-${Date.now()}.webm`);
+    const tempWavPath = path.join(__dirname, `temp-${Date.now()}.wav`);
+
+    // Write WebM to temp file
+    fs.writeFileSync(tempWebmPath, webmBuffer);
+
+    ffmpeg(tempWebmPath)
+      .toFormat('wav')
+      .audioFrequency(16000) // Azure Speech requires 16kHz
+      .audioChannels(1)      // Mono
+      .audioCodec('pcm_s16le') // PCM 16-bit signed little-endian
+      .outputOptions([
+        '-ar 16000',  // Sample rate
+        '-ac 1',      // Mono
+        '-acodec pcm_s16le'  // PCM codec
+      ])
+      .on('end', async () => {
+        try {
+          console.log('📁 WAV file created:', tempWavPath);
+          const stats = fs.statSync(tempWavPath);
+          console.log('📊 WAV file size:', stats.size, 'bytes');
+
+          // Use file-based recognition with proper format
+          const speechConfig = speechSDK.SpeechConfig.fromSubscription(
+            process.env.AZURE_SPEECH_KEY!,
+            process.env.AZURE_SPEECH_REGION || 'swedencentral'
+          );
+          speechConfig.speechRecognitionLanguage = 'en-US';
+
+          // Add detailed audio logging
+          const format = speechSDK.AudioStreamFormat.getWaveFormatPCM(16000, 16, 1);
+          console.log('🎵 Audio format:', '16kHz, 16-bit, mono PCM');
+
+          const audioConfig = speechSDK.AudioConfig.fromWavFileInput(fs.readFileSync(tempWavPath));
+          const recognizer = new speechSDK.SpeechRecognizer(speechConfig, audioConfig);
+
+          recognizer.recognizeOnceAsync(
+            (result: any) => {
+              recognizer.close();
+
+              console.log('🎯 Speech result reason:', result.reason);
+              console.log('🎯 Speech result reason name:', speechSDK.ResultReason[result.reason]);
+              console.log('🎯 Speech recognition text:', result.text);
+              console.log('🎯 Result details:', JSON.stringify(result, null, 2));
+
+              // Cleanup temp files
+              if (fs.existsSync(tempWebmPath)) fs.unlinkSync(tempWebmPath);
+              if (fs.existsSync(tempWavPath)) fs.unlinkSync(tempWavPath);
+
+              if (result.reason === speechSDK.ResultReason.RecognizedSpeech && result.text) {
+                resolve(result.text.trim());
+              } else if (result.reason === speechSDK.ResultReason.NoMatch) {
+                console.log('❌ NoMatch details:', result.properties);
+                reject(new Error('No speech could be recognized. The audio may be too quiet or contain no speech.'));
+              } else {
+                reject(new Error(`Speech recognition failed with reason: ${speechSDK.ResultReason[result.reason]}`));
+              }
+            },
+            (error: any) => {
+              recognizer.close();
+
+              // Cleanup on error
+              if (fs.existsSync(tempWebmPath)) fs.unlinkSync(tempWebmPath);
+              if (fs.existsSync(tempWavPath)) fs.unlinkSync(tempWavPath);
+
+              reject(new Error(`Speech recognition error: ${error}`));
+            }
+          );
+        } catch (error) {
+          // Cleanup on error
+          if (fs.existsSync(tempWebmPath)) fs.unlinkSync(tempWebmPath);
+          if (fs.existsSync(tempWavPath)) fs.unlinkSync(tempWavPath);
+          reject(new Error(`Failed to process audio: ${error}`));
+        }
+      })
+      .on('error', (err: Error) => {
+        // Cleanup on error
+        if (fs.existsSync(tempWebmPath)) fs.unlinkSync(tempWebmPath);
+        if (fs.existsSync(tempWavPath)) fs.unlinkSync(tempWavPath);
+        reject(new Error(`Audio conversion failed: ${err.message}`));
+      })
+      .save(tempWavPath);
+  });
+}
+
+// Helper: Synthesize speech from text using Azure Speech Services
+async function synthesizeSpeech(text: string, speechSDK: any): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const speechConfig = speechSDK.SpeechConfig.fromSubscription(
+      process.env.AZURE_SPEECH_KEY!,
+      process.env.AZURE_SPEECH_REGION || 'swedencentral'
+    );
+    
+    // Configure voice (using a clear, professional voice)
+    speechConfig.speechSynthesisVoiceName = 'en-US-JennyNeural';
+    
+    // Set output format to MP3 for better browser compatibility
+    speechConfig.speechSynthesisOutputFormat = speechSDK.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3;
+    
+    // Create audio directory if it doesn't exist
+    const audioDir = path.join(__dirname, 'audio');
+    if (!fs.existsSync(audioDir)) {
+      fs.mkdirSync(audioDir, { recursive: true });
+    }
+    
+    const audioPath = path.join(audioDir, `answer-${Date.now()}.mp3`);
+    const audioConfig = speechSDK.AudioConfig.fromAudioFileOutput(audioPath);
+    
+    const synthesizer = new speechSDK.SpeechSynthesizer(speechConfig, audioConfig);
+    
+    synthesizer.speakTextAsync(
+      text,
+      (result: any) => {
+        synthesizer.close();
+        
+        if (result.reason === speechSDK.ResultReason.SynthesizingAudioCompleted) {
+          console.log('🎵 TTS synthesis completed:', audioPath);
+          resolve(audioPath);
+        } else {
+          const errorDetails = result.errorDetails;
+          console.error('❌ TTS synthesis failed:', errorDetails);
+          reject(new Error(`Speech synthesis failed: ${errorDetails}`));
+        }
+      },
+      (error: any) => {
+        synthesizer.close();
+        console.error('❌ TTS error:', error);
+        reject(error);
+      }
+    );
+  });
+}
+
+// Voice search routes moved inline to avoid import issues
+// app.use('/api', voiceSearchRouter);
+
+// Serve built Fluent UI React app (from public/ in Docker, frontend-dist locally)
+const frontendPath = process.env.NODE_ENV === 'production' 
+  ? path.join(__dirname, '../public')
+  : path.join(__dirname, '../frontend-dist');
+app.use(express.static(frontendPath));
+
+// Serve audio files for TTS playback with proper MIME types
+app.use('/audio', express.static(path.join(__dirname, 'audio'), {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.mp3')) {
+      res.setHeader('Content-Type', 'audio/mpeg');
+    } else if (filePath.endsWith('.wav')) {
+      res.setHeader('Content-Type', 'audio/wav');
+    }
+  }
+}));
+
+// Serve temp audio files
+app.use('/temp-audio', express.static(path.join(__dirname, '../temp-audio')));
 
 // Optional upload middleware - only processes multipart requests
 const optionalUpload = (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -101,7 +489,10 @@ const optionalUpload = (req: express.Request, res: express.Response, next: expre
 
 // Serve Fluent UI React app by default
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend-dist/index.html'));
+    const indexPath = process.env.NODE_ENV === 'production'
+      ? path.join(__dirname, '../public/index.html')
+      : path.join(__dirname, '../frontend-dist/index.html');
+    res.sendFile(indexPath);
 });
 
 // Serve unified demos page (Demo 02 + 06 + 07)
@@ -942,6 +1333,8 @@ app.get('/api/health', (req, res) => {
         endpoints: {
             triage: '/api/triage',
             simpleRag: '/api/simple-rag',
+            voiceTest: '/api/voice-test',
+            voiceSearch: '/api/voice-search',
             agentTools: '/api/agent-tools',
             agenticSearch: '/api/agentic-search',
             multiAgent: '/api/multi-agent',
@@ -955,6 +1348,7 @@ app.listen(PORT, () => {
     console.log(`Unified Demo Server running on http://localhost:${PORT}`);
     console.log(`AI Triage (Demo 01): POST /api/triage`);
     console.log(`Simple RAG (Demo 02): POST /api/simple-rag`);
+    console.log(`Voice Search (Demo 02): POST /api/voice-search`);
     console.log(`Agent Tools (Demo 03): POST /api/agent-tools`);
     console.log(`Agentic Retrieval (Demo 06): POST /api/agentic-search`);
     console.log(`Multi-Agent (Demo 07): POST /api/multi-agent`);

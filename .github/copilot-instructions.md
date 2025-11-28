@@ -8,6 +8,7 @@ An **event-driven IT support automation system** that processes support emails, 
 
 1. **Demo 01: Triage** - Keyword-based classification (Network/Access/Billing/Software)
 2. **Demo 02: RAG Search** - Knowledge base retrieval with confidence scoring
+   - **Voice Integration**: Bidirectional voice with Azure Speech (STT + TTS) 🎤
    - **Streaming Mode**: Optional real-time token-by-token response streaming via toggle
    - **Multi-Modal**: Optional image upload for visual analysis (GPT-5.1-chat vision capabilities)
 3. **Demo 03: Agent Tools** - Function calling patterns for extensibility
@@ -17,7 +18,7 @@ An **event-driven IT support automation system** that processes support emails, 
 7. **Demo 07: Multi-Agent Orchestration** - Local orchestrator with Triage/FAQ/RAG/Ticket agents
 8. **Demo 08: Foundry Cloud Agent** - Azure AI Foundry hosted agent with cloud-based orchestration
 
-**Tech Stack:** Azure AI Foundry • Azure OpenAI (GPT-5.1-chat, text-embedding-3-large) • Azure AI Search • Azure Functions (Node.js 20 + Python 3.11) • Table Storage • Application Insights • Azure Communication Services
+**Tech Stack:** Azure AI Foundry • Azure OpenAI (GPT-5.1-chat, text-embedding-3-large) • Azure AI Search • Azure Speech Services • Azure Functions (Node.js 20 + Python 3.11) • Azure Container Apps (Docker + FFmpeg) • Table Storage • Application Insights • Azure Communication Services
 
 **Region:** Sweden Central (required for GPT-5.1-chat model availability)
 
@@ -305,16 +306,16 @@ func azure functionapp publish func-rag-<uniqueid>
 
 This script automatically:
 1. Forces fresh Azure authentication (`az logout` then `az login`)
-2. Validates prerequisites (Azure CLI, Node.js, Azure Functions Core Tools)
+2. Validates prerequisites (Azure CLI, Node.js, Azure Functions Core Tools, Docker)
 3. Purges soft-deleted Cognitive Services and Key Vaults
-4. Deploys infrastructure with retry logic for transient failures
+4. Deploys infrastructure with retry logic (includes Speech Services for voice)
 5. Links Communication Services domain
 6. Ingests knowledge base (11 markdown docs → Azure AI Search)
-7. Builds and deploys TypeScript function code
-8. Builds and deploys Python RAG function
-9. Creates Microsoft Graph app registration with Mail.Read/Mail.Send permissions
-10. Auto-configures RAG_API_KEY (critical - prevents 0.3 fallback responses)
-11. Creates webhook subscription (3-day expiration)
+7. Builds and deploys TypeScript function code (Demo 04)
+8. Builds and deploys Demo 03 tool functions
+9. Builds and deploys Python RAG function
+10. Creates Microsoft Graph app registration with Mail.Read/Mail.Send permissions
+11. **Builds Docker image and deploys Container App** (voice-enabled demos UI with FFmpeg)
 12. Verifies full deployment health
 
 **Critical Post-Deployment:** The deploy script handles RAG_API_KEY configuration automatically. If deploying manually, you MUST run `setup-graph-webhook.ps1` or RAG will return 0.3 confidence (fallback) for all queries.
