@@ -23,6 +23,8 @@ export async function createTicket(request: HttpRequest, context: InvocationCont
             confidence?: number;
         };
 
+        context.log('CreateTicket received body:', JSON.stringify(body, null, 2));
+
         const { description, userEmail, category, priority, aiResponse, confidence } = body;
 
         // Validate required fields
@@ -49,6 +51,8 @@ export async function createTicket(request: HttpRequest, context: InvocationCont
         // Generate ticket ID
         const timestamp = new Date().toISOString().split('T')[0].replace(/-/g, '');
         const ticketID = `TKT-${timestamp}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+
+        context.log(`Creating ticket with aiResponse length: ${aiResponse?.length || 0}, confidence: ${confidence}`);
 
         // Create ticket in Table Storage
         const tableService = new TableStorageService();

@@ -6,7 +6,7 @@ info:
   contact:
     name: Support Team
     email: support@company.com
-host: func-agents-dw7z4hg4ssn2k.azurewebsites.net
+host: func-agents-m4ia3p7llrr4u.azurewebsites.net
 basePath: /api
 schemes:
   - https
@@ -177,6 +177,128 @@ paths:
                 example: "Connection timeout"
       tags:
         - Answer
+  /ticket:
+    post:
+      summary: Create support ticket
+      description: |
+        Creates a new support ticket in Azure Table Storage. If category/priority are not provided,
+        the system will automatically classify them using the triage service. Returns ticket ID for tracking.
+      operationId: createTicket
+      consumes:
+        - application/json
+      produces:
+        - application/json
+      parameters:
+        - in: body
+          name: body
+          description: Ticket details
+          required: true
+          schema:
+            type: object
+            required:
+              - description
+              - userEmail
+            properties:
+              description:
+                type: string
+                minLength: 10
+                description: Detailed description of the support issue
+                example: "I can't access the VPN and need urgent help connecting to company resources"
+              userEmail:
+                type: string
+                format: email
+                description: Email address of the user requesting support
+                example: "user@company.com"
+              category:
+                type: string
+                enum:
+                  - Access
+                  - Network
+                  - Billing
+                  - Software
+                  - Other
+                description: Optional - ticket category (auto-detected if not provided)
+                example: "Network"
+              priority:
+                type: string
+                enum:
+                  - High
+                  - Medium
+                  - Low
+                description: Optional - ticket priority (auto-detected if not provided)
+                example: "High"
+              aiResponse:
+                type: string
+                description: Optional - AI-generated response to store with the ticket
+                example: "To connect to the VPN, please follow these steps..."
+              confidence:
+                type: number
+                format: float
+                minimum: 0
+                maximum: 1
+                description: Optional - confidence score of AI response
+                example: 0.85
+      responses:
+        201:
+          description: Ticket successfully created
+          schema:
+            type: object
+            properties:
+              ticketId:
+                type: string
+                description: Unique ticket identifier
+                example: "TKT-20251129-A3F7B2"
+              status:
+                type: string
+                description: Current ticket status
+                example: "Open"
+              category:
+                type: string
+                description: Assigned category
+                example: "Network"
+              priority:
+                type: string
+                description: Assigned priority
+                example: "High"
+              createdAt:
+                type: string
+                format: date-time
+                description: Ticket creation timestamp
+                example: "2025-11-29T17:30:00.000Z"
+              confidence:
+                type: number
+                format: float
+                description: AI response confidence score
+                example: 0.85
+          examples:
+            application/json:
+              ticketId: "TKT-20251129-A3F7B2"
+              status: "Open"
+              category: "Network"
+              priority: "High"
+              createdAt: "2025-11-29T17:30:00.000Z"
+              confidence: 0.85
+        400:
+          description: Invalid request (missing required fields)
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "description and userEmail are required"
+        500:
+          description: Internal server error
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: "Failed to create ticket"
+              message:
+                type: string
+                example: "Connection to Table Storage failed"
+      tags:
+        - Ticket
 definitions:
   TriageRequest:
     type: object
@@ -240,3 +362,5 @@ tags:
     description: Support ticket classification operations
   - name: Answer
     description: RAG-powered knowledge base search operations
+  - name: Ticket
+    description: Support ticket creation and management operations

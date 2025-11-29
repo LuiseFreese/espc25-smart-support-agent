@@ -91,3 +91,5 @@ docs/EMBEDDINGS-EXPLAINED.md
 docs/SEARCH-TECHNOLOGIES-EXPLAINED.md
 docs/WEBHOOK-MANAGEMENT.md
 DEPLOYMENT-AUTOMATION.md
+demos/05-triage-plugin/COPILOT-SETUP-GUIDE.md
+demos/05-triage-plugin/triage-api.yaml
