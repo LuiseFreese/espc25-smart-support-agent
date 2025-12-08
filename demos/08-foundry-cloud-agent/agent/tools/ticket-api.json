@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://func-agents-7egpzzovabxku.azurewebsites.net",
+      "url": "https://func-agents-xxxxxxxxxxxxx.azurewebsites.net",
       "description": "Azure Function App endpoint (replace {uniqueid} with your actual function app ID)"
     }
   ],

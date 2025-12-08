@@ -10,7 +10,7 @@ graph TB
         GraphAPI["Microsoft Graph API<br/>support@company.com<br/>Webhooks + Email Access"]
     end
 
-    subgraph FuncAgents["func-agents-m4ia3p7llrr4u<br/>Node.js/TypeScript"]
+    subgraph FuncAgents["func-agents-xxxxxxxxxxxxx<br/>Node.js/TypeScript"]
         GraphWebhook["GraphWebhook Function<br/>authLevel: anonymous"]
         ProcessEmail["ProcessSupportEmail Function<br/>1. Get email<br/>2. Check duplicate<br/>3. Triage<br/>4. RAG search<br/>5. Create ticket<br/>6. Auto-reply or forward<br/>7. Mark read"]
         ManageSub["ManageSubscription Function<br/>POST: Create webhook<br/>GET: Check status"]
@@ -19,34 +19,34 @@ graph TB
         TableService["TableStorageService.ts<br/>Ticket CRUD<br/>Duplicate Check"]
     end
 
-    subgraph FuncRAG["func-rag-m4ia3p7llrr4u<br/>Python 3.11"]
+    subgraph FuncRAG["func-rag-xxxxxxxxxxxxx<br/>Python 3.11"]
         RAGSearch["rag_search Function<br/>1. Embed question<br/>2. Semantic search<br/>3. Generate answer<br/>4. Map confidence"]
     end
 
     subgraph AIServices["AI Services"]
-        OpenAI["Azure OpenAI<br/>oai-agents-m4ia3p7llrr4u<br/>• gpt-5.1-chat<br/>• text-embedding-3-large"]
-        Search["Azure AI Search<br/>srch-agents-m4ia3p7llrr4u<br/>• 11 KB documents<br/>• Semantic ranking<br/>• Hybrid search"]
+        OpenAI["Azure OpenAI<br/>oai-agents-xxxxxxxxxxxxx<br/>• gpt-5.1-chat<br/>• text-embedding-3-large"]
+        Search["Azure AI Search<br/>srch-agents-xxxxxxxxxxxxx<br/>• 11 KB documents<br/>• Semantic ranking<br/>• Hybrid search"]
     end
 
     subgraph DataStorage["Data & Storage"]
-        Storage["Storage Account<br/>stagentsm4ia3p7llrr4u<br/>• SupportTickets table<br/>• Function app storage"]
+        Storage["Storage Account<br/>stagentsxxxxxxxxxxxxx<br/>• SupportTickets table<br/>• Function app storage"]
     end
 
     subgraph Communication["Communication - Global"]
-        CommServices["Azure Communication Services<br/>comm-agents-m4ia3p7llrr4u<br/>• Email domain linked<br/>• DoNotReply@...azurecomm.net"]
+        CommServices["Azure Communication Services<br/>comm-agents-xxxxxxxxxxxxx<br/>• Email domain linked<br/>• DoNotReply@...azurecomm.net"]
     end
 
     subgraph Monitoring["Monitoring & Logging"]
-        AppInsights["Application Insights<br/>appi-smart-agents-m4ia3p7llrr4u<br/>• Request tracking<br/>• Dependency calls<br/>• Custom metrics"]
-        LogAnalytics["Log Analytics<br/>log-smart-agents-m4ia3p7llrr4u<br/>• 30-day retention<br/>• Query workspace"]
+        AppInsights["Application Insights<br/>appi-smart-agents-xxxxxxxxxxxxx<br/>• Request tracking<br/>• Dependency calls<br/>• Custom metrics"]
+        LogAnalytics["Log Analytics<br/>log-smart-agents-xxxxxxxxxxxxx<br/>• 30-day retention<br/>• Query workspace"]
         AlertRule["Smart Detector Alert<br/>Failure Anomalies"]
     end
 
     subgraph Infrastructure["Infrastructure"]
-        AppPlan["App Service Plan<br/>plan-agents-m4ia3p7llrr4u<br/>• Y1 Consumption<br/>• Linux"]
-        KeyVault["Key Vault<br/>kv-agents-m4ia3p7llrr4u<br/>• Future: Secret refs<br/>• RBAC configured"]
-        AIHub["AI Hub<br/>aihub-agents-m4ia3p7llrr4u"]
-        AIProject["AI Project<br/>aiproject-agents-m4ia3p7llrr4u"]
+        AppPlan["App Service Plan<br/>plan-agents-xxxxxxxxxxxxx<br/>• Y1 Consumption<br/>• Linux"]
+        KeyVault["Key Vault<br/>kv-agents-xxxxxxxxxxxxx<br/>• Future: Secret refs<br/>• RBAC configured"]
+        AIHub["AI Hub<br/>aihub-agents-xxxxxxxxxxxxx"]
+        AIProject["AI Project<br/>aiproject-agents-xxxxxxxxxxxxx"]
     end
 
     %% Main Flow
@@ -99,16 +99,16 @@ graph LR
         R1["1. Graph API<br/>(External)"]
         R2["2. func-agents<br/>Node.js"]
         R3["3. func-rag<br/>Python"]
-        R4["4. Storage Account<br/>stagentsm4ia3p7llrr4u"]
-        R5["5. Communication Services<br/>comm-agents-m4ia3p7llrr4u"]
-        R6["6. Azure OpenAI<br/>oai-agents-m4ia3p7llrr4u"]
-        R7["7. AI Search<br/>srch-agents-m4ia3p7llrr4u"]
-        R8["8. App Service Plan<br/>plan-agents-m4ia3p7llrr4u"]
-        R9["9. Log Analytics<br/>log-smart-agents-m4ia3p7llrr4u"]
-        R10["10. App Insights<br/>appi-smart-agents-m4ia3p7llrr4u"]
-        R11["11. Key Vault<br/>kv-agents-m4ia3p7llrr4u"]
-        R12["12. AI Hub<br/>aihub-agents-m4ia3p7llrr4u"]
-        R13["13. AI Project<br/>aiproject-agents-m4ia3p7llrr4u"]
+        R4["4. Storage Account<br/>stagentsxxxxxxxxxxxxx"]
+        R5["5. Communication Services<br/>comm-agents-xxxxxxxxxxxxx"]
+        R6["6. Azure OpenAI<br/>oai-agents-xxxxxxxxxxxxx"]
+        R7["7. AI Search<br/>srch-agents-xxxxxxxxxxxxx"]
+        R8["8. App Service Plan<br/>plan-agents-xxxxxxxxxxxxx"]
+        R9["9. Log Analytics<br/>log-smart-agents-xxxxxxxxxxxxx"]
+        R10["10. App Insights<br/>appi-smart-agents-xxxxxxxxxxxxx"]
+        R11["11. Key Vault<br/>kv-agents-xxxxxxxxxxxxx"]
+        R12["12. AI Hub<br/>aihub-agents-xxxxxxxxxxxxx"]
+        R13["13. AI Project<br/>aiproject-agents-xxxxxxxxxxxxx"]
         R14["14. Smart Detector<br/>Failure Anomalies"]
         R15["15. Email Domain<br/>AzureManagedDomain"]
     end
@@ -262,22 +262,22 @@ graph TD
 
 ## Resource Summary Table
 
-| # | Resource Name | Type | Location | Purpose |
-|---|---------------|------|----------|---------|
-| 1 | Microsoft Graph API | External | M365 Tenant | Email webhooks + mailbox access |
-| 2 | func-agents-m4ia3p7llrr4u | Function App (Node.js) | Sweden Central | Orchestration, email processing |
-| 3 | func-rag-m4ia3p7llrr4u | Function App (Python) | Sweden Central | RAG search endpoint |
-| 4 | stagentsm4ia3p7llrr4u | Storage Account | Sweden Central | SupportTickets table, function storage |
-| 5 | comm-agents-m4ia3p7llrr4u | Communication Services | Global | Email sending (auto-replies) |
-| 6 | oai-agents-m4ia3p7llrr4u | Azure OpenAI | Sweden Central | GPT-5.1-chat + embeddings |
-| 7 | srch-agents-m4ia3p7llrr4u | AI Search | Sweden Central | Knowledge base (11 docs) |
-| 8 | plan-agents-m4ia3p7llrr4u | App Service Plan | Sweden Central | Hosts both function apps |
-| 9 | log-smart-agents-m4ia3p7llrr4u | Log Analytics | Sweden Central | Centralized log storage |
-| 10 | appi-smart-agents-m4ia3p7llrr4u | Application Insights | Sweden Central | Telemetry + monitoring |
-| 11 | kv-agents-m4ia3p7llrr4u | Key Vault | Sweden Central | Secret storage (future) |
-| 12 | aihub-agents-m4ia3p7llrr4u | AI Hub | Sweden Central | AI Foundry container |
-| 13 | aiproject-agents-m4ia3p7llrr4u | AI Project | Sweden Central | Prompt flow workspace |
-| 14 | Failure Anomalies | Smart Detector Alert | Global | Anomaly detection |
-| 15 | AzureManagedDomain | Email Domain | Global | Communication Services domain |
+| #   | Resource Name                   | Type                   | Location       | Purpose                                |
+| --- | ------------------------------- | ---------------------- | -------------- | -------------------------------------- |
+| 1   | Microsoft Graph API             | External               | M365 Tenant    | Email webhooks + mailbox access        |
+| 2   | func-agents-xxxxxxxxxxxxx       | Function App (Node.js) | Sweden Central | Orchestration, email processing        |
+| 3   | func-rag-xxxxxxxxxxxxx          | Function App (Python)  | Sweden Central | RAG search endpoint                    |
+| 4   | stagentsxxxxxxxxxxxxx           | Storage Account        | Sweden Central | SupportTickets table, function storage |
+| 5   | comm-agents-xxxxxxxxxxxxx       | Communication Services | Global         | Email sending (auto-replies)           |
+| 6   | oai-agents-xxxxxxxxxxxxx        | Azure OpenAI           | Sweden Central | GPT-5.1-chat + embeddings              |
+| 7   | srch-agents-xxxxxxxxxxxxx       | AI Search              | Sweden Central | Knowledge base (11 docs)               |
+| 8   | plan-agents-xxxxxxxxxxxxx       | App Service Plan       | Sweden Central | Hosts both function apps               |
+| 9   | log-smart-agents-xxxxxxxxxxxxx  | Log Analytics          | Sweden Central | Centralized log storage                |
+| 10  | appi-smart-agents-xxxxxxxxxxxxx | Application Insights   | Sweden Central | Telemetry + monitoring                 |
+| 11  | kv-agents-xxxxxxxxxxxxx         | Key Vault              | Sweden Central | Secret storage (future)                |
+| 12  | aihub-agents-xxxxxxxxxxxxx      | AI Hub                 | Sweden Central | AI Foundry container                   |
+| 13  | aiproject-agents-xxxxxxxxxxxxx  | AI Project             | Sweden Central | Prompt flow workspace                  |
+| 14  | Failure Anomalies               | Smart Detector Alert   | Global         | Anomaly detection                      |
+| 15  | AzureManagedDomain              | Email Domain           | Global         | Communication Services domain          |
 
 ---

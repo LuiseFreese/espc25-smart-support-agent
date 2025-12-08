@@ -7,6 +7,8 @@ app-settings.json
 *.zip
 deploy-staging/
 .github/copilot-instructions.md
+.github/*
+
 
 
 # Planning/Roadmap (internal use)

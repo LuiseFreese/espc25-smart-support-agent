@@ -10,7 +10,7 @@ You should already have this installed. If not:
 ## ✅ Step 2: Files Updated with Your Azure Resources
 
 All files have been configured with:
-- **Function Apps**: `func-agents-7egpzzovabxku` and `func-rag-7egpzzovabxku`
+- **Function Apps**: `func-agents-xxxxxxxxxxxxx` and `func-rag-xxxxxxxxxxxxx`
 - **Model Deployment**: `gpt-5.1-chat`
 
 Files updated:
@@ -27,7 +27,7 @@ Files updated:
    ```
 
 2. **Navigate to Your Project**
-   - Select your AI Hub (likely `aihub-agents-7egpzzovabxku`)
+   - Select your AI Hub (likely `aihub-agents-xxxxxxxxxxxxx`)
    - Select your AI Project (likely `aiproject-agents`)
 
 3. **Create Vector Store**
@@ -129,8 +129,8 @@ After each query, click **Show trace** in Playground to see:
 **Fix:**
 ```powershell
 # Verify function apps are running
-az functionapp show -n func-agents-7egpzzovabxku -g rg-smart-agents-dev --query "state"
-az functionapp show -n func-rag-7egpzzovabxku -g rg-smart-agents-dev --query "state"
+az functionapp show -n func-agents-xxxxxxxxxxxxx -g rg-smart-agents-dev --query "state"
+az functionapp show -n func-rag-xxxxxxxxxxxxx -g rg-smart-agents-dev --query "state"
 ```
 Both should return: `"Running"`
 
@@ -146,10 +146,10 @@ Both should return: `"Running"`
 Get function keys and add to Foundry:
 ```powershell
 # Get triage/ticket function key
-az functionapp keys list -n func-agents-7egpzzovabxku -g rg-smart-agents-dev --query "functionKeys" -o json
+az functionapp keys list -n func-agents-xxxxxxxxxxxxx -g rg-smart-agents-dev --query "functionKeys" -o json
 
 # Get RAG function key
-az functionapp keys list -n func-rag-7egpzzovabxku -g rg-smart-agents-dev --query "functionKeys" -o json
+az functionapp keys list -n func-rag-xxxxxxxxxxxxx -g rg-smart-agents-dev --query "functionKeys" -o json
 ```
 Then add keys in Foundry portal → Agent settings → API keys
 

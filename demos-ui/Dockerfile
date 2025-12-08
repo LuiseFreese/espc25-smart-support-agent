@@ -19,6 +19,16 @@ RUN npm ci --silent
 COPY backend/ ./
 RUN npm run build
 
+# Stage 2.5: Build Demo 03 agent
+FROM node:20-alpine AS demo03-builder
+
+WORKDIR /app/demos/03-agent-with-tools/agent
+COPY demos/03-agent-with-tools/agent/package*.json ./
+RUN npm ci --silent
+
+COPY demos/03-agent-with-tools/agent/ ./
+RUN npm run build
+
 # Stage 3: Production image with FFmpeg
 FROM node:20-alpine
 
@@ -34,6 +44,10 @@ COPY --from=backend-builder /app/backend/package.json ./
 
 # Copy frontend built files to serve statically
 COPY --from=frontend-builder /app/frontend/dist ./public
+
+# Copy Demo 03 agent files (built + dependencies)
+# Note: Required for /api/agent-tools endpoint which spawns child process
+COPY --from=demo03-builder /app/demos/03-agent-with-tools/agent ./demos/03-agent-with-tools/agent
 
 # Create directory for temporary audio files
 RUN mkdir -p /app/dist/audio && chmod 777 /app/dist/audio

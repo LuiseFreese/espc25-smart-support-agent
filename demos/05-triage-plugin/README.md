@@ -95,14 +95,14 @@ graph LR
     style C1 fill:#ffb900,color:#000
 ```
 
-| Aspect | Demo 04 (Email) | Demo 05 (Copilot) |
-|--------|----------------|-------------------|
-| **Trigger** | Email arrives | User chat message |
-| **Input** | Email body | Chat text |
-| **Classification** | Keyword-based | Same (API call) |
-| **Knowledge Base** | RAG function | Copilot knowledge sources |
-| **Action** | Create ticket, auto-reply | Chat response |
-| **User Experience** | Asynchronous (email) | Synchronous (chat) |
+| Aspect              | Demo 04 (Email)           | Demo 05 (Copilot)         |
+| ------------------- | ------------------------- | ------------------------- |
+| **Trigger**         | Email arrives             | User chat message         |
+| **Input**           | Email body                | Chat text                 |
+| **Classification**  | Keyword-based             | Same (API call)           |
+| **Knowledge Base**  | RAG function              | Copilot knowledge sources |
+| **Action**          | Create ticket, auto-reply | Chat response             |
+| **User Experience** | Asynchronous (email)      | Synchronous (chat)        |
 
 ## Categories
 
@@ -135,7 +135,7 @@ If not deployed, follow Demo 02 deployment first.
 
 ```powershell
 # Get unique suffix from existing infrastructure
-$suffix = "7egpzzovabxku"  # Use your suffix from rg-smart-agents-dev
+$suffix = "xxxxxxxxxxxxx"  # Use your suffix from rg-smart-agents-dev
 
 # Create dedicated function app for triage
 az functionapp create \

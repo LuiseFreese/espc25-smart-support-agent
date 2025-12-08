@@ -121,7 +121,7 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
         try {
           setLoading(true);
           setResult({});
-          
+
           const response = await fetch('/api/voice-search', {
             method: 'POST',
             body: formData,
@@ -147,17 +147,17 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
               // Audio URL is relative - just use it directly
               // Browser will resolve relative to current origin
               console.log('🔊 Playing audio:', data.audioUrl);
-              
+
               // Stop any currently playing audio
               if (currentAudio) {
                 currentAudio.pause();
                 currentAudio.currentTime = 0;
               }
-              
+
               const audio = new Audio(data.audioUrl);
               setCurrentAudio(audio);
               setIsPlaying(true);
-              
+
               audio.addEventListener('canplay', () => console.log('✅ Audio can play'));
               audio.addEventListener('playing', () => console.log('▶️ Audio playing'));
               audio.addEventListener('ended', () => {
@@ -170,7 +170,7 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
                 setIsPlaying(false);
                 setCurrentAudio(null);
               });
-              
+
               audio.play()
                 .then(() => console.log('✅ Audio playback started'))
                 .catch(err => {
@@ -232,7 +232,7 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
             </Button>
           </div>
         </label>
-        
+
         {/* Voice Search Button */}
         {voiceSupported && (
           <>
@@ -247,10 +247,10 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
             </Button>
             {isRecording && (
               <span className={styles.recordingIndicator}>
-                <span style={{ 
-                  width: '8px', 
-                  height: '8px', 
-                  backgroundColor: tokens.colorPaletteRedBackground3, 
+                <span style={{
+                  width: '8px',
+                  height: '8px',
+                  backgroundColor: tokens.colorPaletteRedBackground3,
                   borderRadius: '50%',
                   display: 'inline-block',
                   marginLeft: '8px'
@@ -270,13 +270,13 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
             )}
           </>
         )}
-        
+
         {selectedImage && (
           <Text size={200} style={{ marginLeft: '12px' }}>
             {selectedImage.name}
           </Text>
         )}
-        
+
         {voiceError && (
           <Text size={200} style={{ color: tokens.colorPaletteRedForeground1, marginLeft: '12px' }}>
             {voiceError}
@@ -377,7 +377,7 @@ export function Demo02RagSearch({ onFillExample }: Demo02RagSearchProps) {
             )}
           </div>
           {/* Show flux capacitor GIF easter egg only when explicitly asking about time flux capacitor */}
-          {question.toLowerCase().includes('time flux capacitor') && result.answer?.toLowerCase().includes('flux capacitor') && (
+          {(question.toLowerCase().includes('time flux capacitor') || question.toLowerCase().includes('flux capacitor')) && result.answer && result.answer.toLowerCase().includes('flux capacitor') && (
             <div style={{ marginTop: '16px', textAlign: 'center' }}>
               <img
                 src="https://media.tenor.com/RAne5FJaqooAAAAM/back-to-the-future-movie.gif"

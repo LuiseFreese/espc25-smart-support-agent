@@ -4,7 +4,7 @@ info:
   description: Query the knowledge base using hybrid vector + semantic search
   version: 1.0.0
 servers:
-  - url: https://func-rag-7egpzzovabxku.azurewebsites.net
+  - url: https://func-rag-xxxxxxxxxxxxx.azurewebsites.net
     description: Azure Function App RAG endpoint
 paths:
   /api/rag-search:

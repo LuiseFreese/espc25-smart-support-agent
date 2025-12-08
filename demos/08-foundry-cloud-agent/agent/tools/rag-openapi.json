@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://func-rag-7egpzzovabxku.azurewebsites.net",
+      "url": "https://func-rag-xxxxxxxxxxxxx.azurewebsites.net",
       "description": "Azure Function App endpoint for RAG search (replace {uniqueid} with your actual function app ID)"
     }
   ],
