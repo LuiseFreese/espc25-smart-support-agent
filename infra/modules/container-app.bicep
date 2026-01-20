@@ -107,10 +107,15 @@ resource containerApp 'Microsoft.App/containerApps@2023-05-01' = {
       registries: [
         {
           server: containerRegistry.properties.loginServer
-          identity: 'system'
+          username: containerRegistry.listCredentials().username
+          passwordSecretRef: 'acr-password'
         }
       ]
       secrets: [
+        {
+          name: 'acr-password'
+          value: containerRegistry.listCredentials().passwords[0].value
+        }
         {
           name: 'openai-api-key'
           value: openaiApiKey
@@ -142,6 +147,17 @@ resource containerApp 'Microsoft.App/containerApps@2023-05-01' = {
             cpu: json('1.0')
             memory: '2Gi'
           }
+          probes: [
+            {
+              type: 'Liveness'
+              httpGet: {
+                path: '/api/health'
+                port: 8080
+              }
+              initialDelaySeconds: 30
+              periodSeconds: 10
+            }
+          ]
           env: [
             {
               name: 'AZURE_OPENAI_ENDPOINT'
@@ -189,6 +205,14 @@ resource containerApp 'Microsoft.App/containerApps@2023-05-01' = {
             }
             {
               name: 'RAG_API_KEY'
+              secretRef: 'rag-function-key'
+            }
+            {
+              name: 'RAG_FUNCTION_URL'
+              value: '${ragEndpoint}/hierarchical-classify'
+            }
+            {
+              name: 'RAG_FUNCTION_KEY'
               secretRef: 'rag-function-key'
             }
             {

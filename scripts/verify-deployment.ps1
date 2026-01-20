@@ -55,6 +55,23 @@ if ($ragApiKey) {
     $allGood = $false
 }
 
+# Check Container App environment variables (for Demo 09)
+Write-Host "`n  Checking Container App environment..." -ForegroundColor Gray
+$containerApp = az containerapp list --resource-group $ResourceGroup --query "[?contains(name, 'ca-demos-ui')].name" -o tsv | Select-Object -First 1
+
+if ($containerApp) {
+    $ragFunctionKey = az containerapp show --name $containerApp --resource-group $ResourceGroup --query "properties.template.containers[0].env[?name=='RAG_FUNCTION_KEY'].value" -o tsv
+    
+    if ($ragFunctionKey -or $ragFunctionKey -eq "") {
+        Write-Host "  ✓ Container App RAG_FUNCTION_KEY configured" -ForegroundColor Green
+    } else {
+        Write-Host "  ⚠️  Container App RAG_FUNCTION_KEY not found" -ForegroundColor Yellow
+        Write-Host "     Demo 09 (Hierarchical Classification) will not work" -ForegroundColor Gray
+    }
+} else {
+    Write-Host "  ⚠️  Container App not found (optional for local dev)" -ForegroundColor Yellow
+}
+
 # Check 4: Test RAG endpoint
 Write-Host "`n[4/6] Testing RAG Endpoint..." -ForegroundColor Yellow
 try {

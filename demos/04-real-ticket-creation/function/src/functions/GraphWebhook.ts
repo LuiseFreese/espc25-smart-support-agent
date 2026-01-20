@@ -136,6 +136,7 @@ export async function GraphWebhook(
             Status: 'New',
             Priority: triage.priority,
             Category: triage.category,
+            SubCategory: triage.subCategory,  // Add subcategory from hierarchical classification
             CustomerEmail: customerEmail,
             AIResponse: rag.answer,
             TicketID: ticketId,

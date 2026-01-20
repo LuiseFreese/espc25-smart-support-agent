@@ -55,11 +55,11 @@ if (-not $existingAcr) {
 
 # Build and push Docker image
 Write-Host "`n[2/5] Building Docker image..." -ForegroundColor Cyan
-Push-Location "$PSScriptRoot\..\demos-ui"
+Push-Location "$PSScriptRoot\.."
 
-# Build the image locally
+# Build the image locally (build context = repo root, Dockerfile in demos-ui/)
 Write-Host "  Building demos-ui:$ImageTag..." -ForegroundColor Gray
-docker build -t demos-ui:$ImageTag -f Dockerfile . 2>&1 | Out-Null
+docker build -t demos-ui:$ImageTag -f demos-ui/Dockerfile .
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Docker build failed" -ForegroundColor Red
     Pop-Location
@@ -77,7 +77,7 @@ az acr login --name $acrName | Out-Null
 
 # Push image
 Write-Host "  Pushing image to ACR (this may take a few minutes)..." -ForegroundColor Gray
-docker push "$acrLoginServer/demos-ui:$ImageTag" 2>&1 | Out-Null
+docker push "$acrLoginServer/demos-ui:$ImageTag"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "❌ Docker push failed" -ForegroundColor Red
     Pop-Location
@@ -106,7 +106,7 @@ $storageAccountName = az storage account list --resource-group $ResourceGroup --
 $storageKey = az storage account keys list --account-name $storageAccountName --resource-group $ResourceGroup --query "[0].value" -o tsv
 
 $funcRag = az functionapp list --resource-group $ResourceGroup --query "[?contains(name, 'func-rag')].name" -o tsv | Select-Object -First 1
-$ragEndpoint = "https://$funcRag.azurewebsites.net/api/rag-search"
+$ragEndpoint = "https://$funcRag.azurewebsites.net/api"
 $ragFunctionKey = az functionapp keys list --name $funcRag --resource-group $ResourceGroup --query "functionKeys.default" -o tsv 2>$null
 
 $funcAgents = az functionapp list --resource-group $ResourceGroup --query "[?contains(name, 'func-agents')].name" -o tsv | Select-Object -First 1

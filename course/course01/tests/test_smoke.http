@@ -1,0 +1,53 @@
+### Health Check
+GET http://localhost:8080/health
+
+### Root Endpoint
+GET http://localhost:8080/
+
+### Test Technical Issue - VPN
+POST http://localhost:8080/triage
+Content-Type: application/json
+
+{
+    "ticketText": "My VPN keeps disconnecting every 5 minutes and I can't work from home"
+}
+
+### Test Billing Issue
+POST http://localhost:8080/triage
+Content-Type: application/json
+
+{
+    "ticketText": "I was charged twice for my subscription this month, need a refund"
+}
+
+### Test Account Issue
+POST http://localhost:8080/triage
+Content-Type: application/json
+
+{
+    "ticketText": "I forgot my password and can't access my account"
+}
+
+### Test Access Issue  
+POST http://localhost:8080/triage
+Content-Type: application/json
+
+{
+    "ticketText": "I need access to the finance reports but getting permission denied"
+}
+
+### Test High Priority
+POST http://localhost:8080/triage
+Content-Type: application/json
+
+{
+    "ticketText": "URGENT: All users are locked out of the system, complete outage"
+}
+
+### Test Invalid Request
+POST http://localhost:8080/triage
+Content-Type: application/json
+
+{
+    "ticketText": ""
+}

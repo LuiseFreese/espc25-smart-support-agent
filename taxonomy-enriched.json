@@ -1,0 +1,1387 @@
+[
+  {
+    "mainCategory": "Access",
+    "subCategories": [
+      {
+        "name": "Password Reset",
+        "enrichments": [
+          "forgot password",
+          "cannot login password wrong",
+          "reset my password",
+          "password expired need reset",
+          "locked out need password change",
+          "password reset link not working",
+          "temporary password needed"
+        ]
+      },
+      {
+        "name": "Account Lockout",
+        "enrichments": [
+          "account locked after failed login attempts",
+          "cannot access account locked",
+          "too many failed login attempts",
+          "account disabled need unlock",
+          "locked out of system",
+          "account suspended unlock needed"
+        ]
+      },
+      {
+        "name": "Multi-Factor Authentication",
+        "enrichments": [
+          "MFA not working",
+          "authenticator app problems",
+          "two factor authentication issues",
+          "SMS code not received",
+          "MFA token expired",
+          "cannot complete second factor",
+          "authentication app sync issues",
+          "2FA setup problems"
+        ]
+      },
+      {
+        "name": "Single Sign-On",
+        "enrichments": [
+          "SSO not working",
+          "single sign on failure",
+          "SAML authentication error",
+          "federated login issues",
+          "SSO redirect not working",
+          "automatic login failing",
+          "identity provider error"
+        ]
+      },
+      {
+        "name": "Group Permissions",
+        "enrichments": [
+          "need to be added to security group",
+          "group membership request",
+          "access denied need group",
+          "distribution group access",
+          "AD group permissions",
+          "team access group needed"
+        ]
+      },
+      {
+        "name": "Role Assignment",
+        "enrichments": [
+          "need admin rights",
+          "elevated permissions request",
+          "role change needed",
+          "insufficient privileges",
+          "permission level upgrade",
+          "contributor access needed",
+          "RBAC role assignment"
+        ]
+      },
+      {
+        "name": "Access Request",
+        "enrichments": [
+          "request access to application",
+          "need permission to resource",
+          "access approval needed",
+          "provisioning request",
+          "new user access setup",
+          "grant access to system"
+        ]
+      },
+      {
+        "name": "Account Provisioning",
+        "enrichments": [
+          "new employee account setup",
+          "create new user account",
+          "onboarding access",
+          "provision new account",
+          "user account creation",
+          "setup account for new hire"
+        ]
+      },
+      {
+        "name": "Account Deactivation",
+        "enrichments": [
+          "disable user account",
+          "employee termination access removal",
+          "deactivate account",
+          "revoke all access",
+          "offboarding account closure",
+          "suspend user account"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Network",
+    "subCategories": [
+      {
+        "name": "VPN",
+        "enrichments": [
+          "VPN keeps disconnecting",
+          "cannot connect to VPN",
+          "VPN tunnel down",
+          "VPN client not working",
+          "remote VPN access failing",
+          "VPN authentication error",
+          "VPN connection timeout",
+          "split tunnel VPN issues"
+        ]
+      },
+      {
+        "name": "WiFi Connectivity",
+        "enrichments": [
+          "WiFi not connecting",
+          "wireless network issues",
+          "WiFi keeps dropping",
+          "cannot see WiFi network",
+          "WiFi authentication failure",
+          "weak WiFi signal",
+          "WiFi limited connectivity",
+          "office WiFi problems"
+        ]
+      },
+      {
+        "name": "LAN Connectivity",
+        "enrichments": [
+          "ethernet not working",
+          "wired network down",
+          "LAN cable connection issues",
+          "network port not active",
+          "no network connection wired",
+          "ethernet cable unplugged error"
+        ]
+      },
+      {
+        "name": "Firewall Block",
+        "enrichments": [
+          "firewall blocking application",
+          "port blocked by firewall",
+          "firewall rule preventing access",
+          "connection blocked security",
+          "need firewall exception",
+          "firewall denying traffic"
+        ]
+      },
+      {
+        "name": "Proxy Issues",
+        "enrichments": [
+          "proxy server not responding",
+          "proxy authentication required",
+          "cannot configure proxy",
+          "proxy blocking websites",
+          "bypass proxy needed",
+          "proxy connection timeout"
+        ]
+      },
+      {
+        "name": "DNS Resolution",
+        "enrichments": [
+          "DNS server not responding",
+          "cannot resolve hostname",
+          "DNS lookup failed",
+          "website cannot be found DNS",
+          "DNS cache issues",
+          "name resolution failure"
+        ]
+      },
+      {
+        "name": "Network Slowness",
+        "enrichments": [
+          "network very slow",
+          "internet speed slow",
+          "network performance degraded",
+          "high latency network",
+          "bandwidth issues",
+          "network congestion",
+          "slow file transfers"
+        ]
+      },
+      {
+        "name": "IP Addressing",
+        "enrichments": [
+          "IP address conflict",
+          "DHCP not assigning IP",
+          "static IP needed",
+          "duplicate IP address",
+          "cannot obtain IP address",
+          "IP configuration invalid"
+        ]
+      },
+      {
+        "name": "Remote Access",
+        "enrichments": [
+          "cannot access work network remotely",
+          "remote desktop not connecting",
+          "RDP session issues",
+          "remote connection timeout",
+          "remote access denied",
+          "VDI access problems"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Email & Calendar",
+    "subCategories": [
+      {
+        "name": "Mailbox Access",
+        "enrichments": [
+          "cannot access email",
+          "Outlook login failed",
+          "mailbox unavailable",
+          "email account locked",
+          "cannot open mailbox",
+          "Outlook connection error"
+        ]
+      },
+      {
+        "name": "Message Delivery Failure",
+        "enrichments": [
+          "email bounced back",
+          "delivery failed",
+          "message not delivered",
+          "NDR non delivery report",
+          "email stuck in outbox",
+          "recipient not found error",
+          "email rejected by server"
+        ]
+      },
+      {
+        "name": "Sync Issues",
+        "enrichments": [
+          "Outlook not syncing",
+          "emails not downloading",
+          "calendar sync problems",
+          "mobile email sync failing",
+          "OST file not syncing",
+          "send receive errors"
+        ]
+      },
+      {
+        "name": "Shared Mailbox Access",
+        "enrichments": [
+          "cannot access shared mailbox",
+          "shared mailbox permissions",
+          "need access to team mailbox",
+          "shared folder not visible",
+          "department mailbox access denied"
+        ]
+      },
+      {
+        "name": "Calendar Sharing",
+        "enrichments": [
+          "cannot share calendar",
+          "calendar permissions not working",
+          "shared calendar not updating",
+          "delegate calendar access",
+          "calendar sharing error"
+        ]
+      },
+      {
+        "name": "Meeting Scheduling",
+        "enrichments": [
+          "cannot schedule meeting",
+          "Teams meeting link not working",
+          "meeting invite not sending",
+          "room booking issues",
+          "recurring meeting problems",
+          "meeting organizer cannot edit"
+        ]
+      },
+      {
+        "name": "Distribution Lists",
+        "enrichments": [
+          "DL not working",
+          "distribution list members",
+          "email group not receiving",
+          "add user to distribution list",
+          "contact group issues"
+        ]
+      },
+      {
+        "name": "Quota Exceeded",
+        "enrichments": [
+          "mailbox full cannot send",
+          "storage limit reached",
+          "mailbox quota warning",
+          "email storage exceeded",
+          "cannot receive emails mailbox full",
+          "need more mailbox space"
+        ]
+      },
+      {
+        "name": "Spam & Phishing",
+        "enrichments": [
+          "receiving spam emails",
+          "phishing email received",
+          "junk mail filter not working",
+          "legitimate email in spam",
+          "quarantine email release",
+          "suspicious email report"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Identity",
+    "subCategories": [
+      {
+        "name": "Entra ID Login",
+        "enrichments": [
+          "cannot login to Entra ID",
+          "Azure AD authentication failed",
+          "Microsoft Entra login error",
+          "cloud identity login problems",
+          "Entra ID credentials rejected",
+          "Microsoft account login issues"
+        ]
+      },
+      {
+        "name": "Conditional Access",
+        "enrichments": [
+          "conditional access blocking login",
+          "CA policy preventing access",
+          "location based access denied",
+          "device trust required",
+          "compliant device needed",
+          "access policy violation"
+        ]
+      },
+      {
+        "name": "Device Compliance",
+        "enrichments": [
+          "device not compliant",
+          "compliance check failing",
+          "device health requirements",
+          "encryption required",
+          "device registration needed",
+          "non-compliant device blocked"
+        ]
+      },
+      {
+        "name": "Security Questions",
+        "enrichments": [
+          "forgot security answers",
+          "security question reset",
+          "cannot answer security questions",
+          "update security info",
+          "verification questions locked"
+        ]
+      },
+      {
+        "name": "Identity Verification",
+        "enrichments": [
+          "identity verification failed",
+          "cannot verify identity",
+          "proof of identity required",
+          "verification code issues",
+          "identity proofing problems"
+        ]
+      },
+      {
+        "name": "Expired Credentials",
+        "enrichments": [
+          "password expired",
+          "certificate expired",
+          "credentials out of date",
+          "token expired need renewal",
+          "authentication credentials invalid"
+        ]
+      },
+      {
+        "name": "SSPR Registration",
+        "enrichments": [
+          "self service password reset setup",
+          "SSPR registration required",
+          "cannot register for password reset",
+          "security info registration",
+          "alternate email for SSPR"
+        ]
+      },
+      {
+        "name": "Account Recovery",
+        "enrichments": [
+          "lost access to account",
+          "account recovery needed",
+          "cannot recover account",
+          "locked out permanently",
+          "account restoration request"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Hardware",
+    "subCategories": [
+      {
+        "name": "Laptop Issues",
+        "enrichments": [
+          "laptop not booting",
+          "laptop battery not charging",
+          "laptop screen flickering",
+          "laptop overheating",
+          "laptop keyboard not working",
+          "laptop touchpad issues",
+          "laptop won't turn on"
+        ]
+      },
+      {
+        "name": "Desktop Issues",
+        "enrichments": [
+          "desktop computer not starting",
+          "PC blue screen",
+          "desktop freezing",
+          "desktop power issues",
+          "desktop hardware failure",
+          "desktop won't boot"
+        ]
+      },
+      {
+        "name": "Monitor Setup",
+        "enrichments": [
+          "dual monitor setup",
+          "monitor not detected",
+          "screen resolution problems",
+          "external display issues",
+          "monitor flickering",
+          "second screen not working"
+        ]
+      },
+      {
+        "name": "Docking Station",
+        "enrichments": [
+          "docking station not working",
+          "USB dock issues",
+          "monitors not working through dock",
+          "dock not charging laptop",
+          "docking station drivers",
+          "dock ethernet not connecting"
+        ]
+      },
+      {
+        "name": "Keyboard & Mouse",
+        "enrichments": [
+          "keyboard not typing",
+          "mouse not working",
+          "wireless keyboard issues",
+          "Bluetooth mouse connection",
+          "keyboard keys stuck",
+          "mouse cursor jumping"
+        ]
+      },
+      {
+        "name": "Printers",
+        "enrichments": [
+          "printer not responding",
+          "printer paper jam",
+          "printer driver issues",
+          "cannot find network printer",
+          "printer offline",
+          "printer print quality bad"
+        ]
+      },
+      {
+        "name": "Scanners",
+        "enrichments": [
+          "scanner not working",
+          "cannot scan documents",
+          "scanner driver missing",
+          "network scanner offline",
+          "scan to email not working"
+        ]
+      },
+      {
+        "name": "Mobile Devices",
+        "enrichments": [
+          "iPhone company email issues",
+          "Android work profile",
+          "mobile device not connecting",
+          "smartphone sync problems",
+          "tablet access issues"
+        ]
+      },
+      {
+        "name": "Hardware Replacement",
+        "enrichments": [
+          "need replacement laptop",
+          "broken hardware exchange",
+          "request new equipment",
+          "damaged device replacement",
+          "warranty claim hardware"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Software",
+    "subCategories": [
+      {
+        "name": "Installation Request",
+        "enrichments": [
+          "need software installed",
+          "install application request",
+          "software deployment needed",
+          "program installation help",
+          "request new software",
+          "application install permission"
+        ]
+      },
+      {
+        "name": "Licensing Issues",
+        "enrichments": [
+          "software license expired",
+          "activation key not working",
+          "license count exceeded",
+          "trial version expiring",
+          "volume license problems",
+          "product key invalid"
+        ]
+      },
+      {
+        "name": "Application Crashes",
+        "enrichments": [
+          "application keeps crashing",
+          "program not responding",
+          "software freezing",
+          "app crashes on startup",
+          "application error message",
+          "program stopped working"
+        ]
+      },
+      {
+        "name": "Updates & Patching",
+        "enrichments": [
+          "software update failing",
+          "Windows updates issues",
+          "patch installation error",
+          "automatic updates not working",
+          "update download stuck",
+          "pending updates won't install"
+        ]
+      },
+      {
+        "name": "Performance Issues",
+        "enrichments": [
+          "application running slow",
+          "software performance degraded",
+          "program taking long to load",
+          "app lagging",
+          "software response time slow"
+        ]
+      },
+      {
+        "name": "Configuration Problems",
+        "enrichments": [
+          "software settings not saving",
+          "application configuration error",
+          "default settings wrong",
+          "preferences not applying",
+          "configuration file corrupt"
+        ]
+      },
+      {
+        "name": "Unsupported Software",
+        "enrichments": [
+          "legacy application compatibility",
+          "software not supported",
+          "deprecated application access",
+          "end of life software",
+          "unsupported version issues"
+        ]
+      },
+      {
+        "name": "Feature Requests",
+        "enrichments": [
+          "need new software feature",
+          "enhancement request",
+          "functionality not available",
+          "missing capability",
+          "software improvement suggestion"
+        ]
+      },
+      {
+        "name": "Uninstallation",
+        "enrichments": [
+          "cannot uninstall program",
+          "remove software request",
+          "software removal issues",
+          "uninstall permission needed",
+          "program won't uninstall"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Microsoft Teams",
+    "subCategories": [
+      {
+        "name": "Meeting Audio",
+        "enrichments": [
+          "Teams microphone not working",
+          "cannot hear in Teams meeting",
+          "audio echo in meeting",
+          "Teams audio cutting out",
+          "meeting sound problems",
+          "microphone muted stuck",
+          "speaker not working Teams"
+        ]
+      },
+      {
+        "name": "Meeting Video",
+        "enrichments": [
+          "Teams camera not working",
+          "video frozen in meeting",
+          "cannot see participants",
+          "webcam not detected Teams",
+          "video quality poor",
+          "camera black screen Teams"
+        ]
+      },
+      {
+        "name": "Chat Access",
+        "enrichments": [
+          "cannot access Teams chat",
+          "chat history missing",
+          "messages not sending",
+          "chat sync issues",
+          "conversation not loading"
+        ]
+      },
+      {
+        "name": "Teams Login",
+        "enrichments": [
+          "cannot login to Teams",
+          "Teams authentication failed",
+          "Teams stuck on loading",
+          "Teams sign in loop",
+          "Teams credentials rejected"
+        ]
+      },
+      {
+        "name": "Channel Permissions",
+        "enrichments": [
+          "cannot access Teams channel",
+          "channel permissions denied",
+          "need access to private channel",
+          "channel membership request",
+          "channel not visible"
+        ]
+      },
+      {
+        "name": "File Sharing",
+        "enrichments": [
+          "cannot share files in Teams",
+          "file upload failing Teams",
+          "SharePoint integration issues",
+          "attachment not sending",
+          "file permissions Teams"
+        ]
+      },
+      {
+        "name": "Notifications",
+        "enrichments": [
+          "Teams notifications not working",
+          "missing Teams alerts",
+          "banner notifications disabled",
+          "mention notifications not showing",
+          "notification settings not saving"
+        ]
+      },
+      {
+        "name": "Status Presence",
+        "enrichments": [
+          "Teams status stuck",
+          "presence not updating",
+          "always showing away",
+          "status not changing automatically",
+          "availability indicator wrong"
+        ]
+      },
+      {
+        "name": "Bots & Apps",
+        "enrichments": [
+          "Teams app not loading",
+          "bot not responding",
+          "tab app error",
+          "connector not working",
+          "Teams integration failing"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "SharePoint & OneDrive",
+    "subCategories": [
+      {
+        "name": "SharePoint Access",
+        "enrichments": [
+          "cannot access SharePoint site",
+          "SharePoint permissions denied",
+          "site collection access request",
+          "SharePoint login error",
+          "403 forbidden SharePoint"
+        ]
+      },
+      {
+        "name": "File Sync",
+        "enrichments": [
+          "OneDrive not syncing",
+          "SharePoint sync issues",
+          "files not downloading",
+          "sync client errors",
+          "sync pending stuck",
+          "OneDrive sync loop"
+        ]
+      },
+      {
+        "name": "Permission Issues",
+        "enrichments": [
+          "file access denied SharePoint",
+          "cannot edit document",
+          "permission inheritance broken",
+          "sharing permissions not working",
+          "unique permissions issues"
+        ]
+      },
+      {
+        "name": "Site Creation",
+        "enrichments": [
+          "create new SharePoint site",
+          "site provisioning request",
+          "team site setup",
+          "communication site needed",
+          "site collection creation"
+        ]
+      },
+      {
+        "name": "OneDrive Storage",
+        "enrichments": [
+          "OneDrive storage full",
+          "quota exceeded OneDrive",
+          "need more OneDrive space",
+          "storage limit reached",
+          "cannot upload file storage full"
+        ]
+      },
+      {
+        "name": "Version Conflicts",
+        "enrichments": [
+          "file version conflict",
+          "conflicted copy created",
+          "version history issues",
+          "cannot restore previous version",
+          "multiple versions confusion"
+        ]
+      },
+      {
+        "name": "Document Sharing",
+        "enrichments": [
+          "cannot share document",
+          "sharing link not working",
+          "external sharing blocked",
+          "shared document permissions",
+          "anonymous sharing issues"
+        ]
+      },
+      {
+        "name": "Metadata Issues",
+        "enrichments": [
+          "metadata column not showing",
+          "managed metadata problems",
+          "content type issues",
+          "metadata validation error",
+          "custom columns not working"
+        ]
+      },
+      {
+        "name": "Search Not Working",
+        "enrichments": [
+          "SharePoint search not finding files",
+          "search results empty",
+          "OneDrive search broken",
+          "search indexing issues",
+          "cannot find document in search"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Business Applications",
+    "subCategories": [
+      {
+        "name": "SAP Access",
+        "enrichments": [
+          "cannot login to SAP",
+          "SAP GUI connection failed",
+          "SAP system unavailable",
+          "SAP production access denied",
+          "SAP authentication error",
+          "SAP client not connecting"
+        ]
+      },
+      {
+        "name": "SAP Errors",
+        "enrichments": [
+          "SAP transaction error",
+          "SAP ABAP dump",
+          "SAP authorization missing",
+          "SAP RFC connection failure",
+          "SAP batch job failed",
+          "SAP data error message"
+        ]
+      },
+      {
+        "name": "Dynamics Access",
+        "enrichments": [
+          "cannot access Dynamics 365",
+          "Dynamics CRM login failed",
+          "Dynamics permissions issue",
+          "Dynamics app not loading",
+          "D365 authentication error"
+        ]
+      },
+      {
+        "name": "Dynamics Data Issues",
+        "enrichments": [
+          "Dynamics data not saving",
+          "record missing in Dynamics",
+          "Dynamics sync errors",
+          "duplicate records Dynamics",
+          "data corruption Dynamics"
+        ]
+      },
+      {
+        "name": "CRM Login",
+        "enrichments": [
+          "CRM system login failed",
+          "cannot access CRM",
+          "CRM credentials rejected",
+          "CRM authentication timeout",
+          "customer database login issues"
+        ]
+      },
+      {
+        "name": "ERP Transactions",
+        "enrichments": [
+          "ERP transaction failing",
+          "cannot post transaction",
+          "ERP workflow stuck",
+          "transaction timeout ERP",
+          "ERP data entry error"
+        ]
+      },
+      {
+        "name": "Custom App Failure",
+        "enrichments": [
+          "internal application not working",
+          "custom built app error",
+          "company app crashing",
+          "proprietary software failure",
+          "in-house application issues"
+        ]
+      },
+      {
+        "name": "Browser Compatibility",
+        "enrichments": [
+          "application not working in browser",
+          "web app compatibility issue",
+          "browser version not supported",
+          "Edge compatibility problems",
+          "Chrome extension conflicts"
+        ]
+      },
+      {
+        "name": "API Errors",
+        "enrichments": [
+          "API connection failed",
+          "REST API timeout",
+          "API authentication error",
+          "integration API not responding",
+          "API rate limit exceeded"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Security",
+    "subCategories": [
+      {
+        "name": "Phishing Reports",
+        "enrichments": [
+          "received phishing email",
+          "suspicious email report",
+          "fake email alert",
+          "email impersonation attempt",
+          "phishing link clicked",
+          "report malicious email"
+        ]
+      },
+      {
+        "name": "Malware Detection",
+        "enrichments": [
+          "virus detected on computer",
+          "malware alert",
+          "ransomware warning",
+          "antivirus quarantine",
+          "trojan horse detected",
+          "computer infected malware"
+        ]
+      },
+      {
+        "name": "Suspicious Activity",
+        "enrichments": [
+          "unusual login activity",
+          "account accessed from unknown location",
+          "suspicious behavior detected",
+          "unauthorized file access",
+          "anomalous activity alert"
+        ]
+      },
+      {
+        "name": "Unauthorized Access",
+        "enrichments": [
+          "account accessed without permission",
+          "unauthorized login attempt",
+          "someone else using my account",
+          "access from foreign country",
+          "compromised account suspected"
+        ]
+      },
+      {
+        "name": "Security Alerts",
+        "enrichments": [
+          "security warning message",
+          "threat detected alert",
+          "security policy violation",
+          "compliance alert received",
+          "security incident notification"
+        ]
+      },
+      {
+        "name": "Data Loss Prevention",
+        "enrichments": [
+          "DLP policy blocking email",
+          "sensitive data alert",
+          "document classification issue",
+          "cannot send file DLP",
+          "data protection rule triggered"
+        ]
+      },
+      {
+        "name": "Encryption Issues",
+        "enrichments": [
+          "BitLocker recovery key",
+          "encrypted file cannot open",
+          "encryption certificate expired",
+          "drive encryption problems",
+          "cannot decrypt email"
+        ]
+      },
+      {
+        "name": "Security Policy Questions",
+        "enrichments": [
+          "security policy clarification",
+          "compliance requirements help",
+          "security standards question",
+          "password policy rules",
+          "security best practices"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Payments & Billing",
+    "subCategories": [
+      {
+        "name": "Invoice Dispute",
+        "enrichments": [
+          "invoice amount incorrect",
+          "billing discrepancy",
+          "wrong invoice charges",
+          "invoice error dispute",
+          "charge not authorized"
+        ]
+      },
+      {
+        "name": "Double Charge",
+        "enrichments": [
+          "charged twice same service",
+          "duplicate billing",
+          "double payment issue",
+          "invoice charged multiple times",
+          "same charge appearing twice"
+        ]
+      },
+      {
+        "name": "Refund Request",
+        "enrichments": [
+          "request refund for payment",
+          "need money back",
+          "return payment request",
+          "refund overcharge",
+          "credit back to account"
+        ]
+      },
+      {
+        "name": "Cost Center Questions",
+        "enrichments": [
+          "cost center assignment",
+          "budget code inquiry",
+          "department billing code",
+          "charge code question",
+          "cost allocation issue"
+        ]
+      },
+      {
+        "name": "Subscription Billing",
+        "enrichments": [
+          "subscription renewal issue",
+          "recurring charge question",
+          "subscription payment failed",
+          "auto renewal billing",
+          "license subscription cost"
+        ]
+      },
+      {
+        "name": "Payment Failure",
+        "enrichments": [
+          "payment did not go through",
+          "credit card declined",
+          "payment processing error",
+          "transaction failed",
+          "payment method rejected"
+        ]
+      },
+      {
+        "name": "Invoice Copy",
+        "enrichments": [
+          "need copy of invoice",
+          "request invoice duplicate",
+          "resend invoice email",
+          "invoice PDF download",
+          "billing statement copy"
+        ]
+      },
+      {
+        "name": "Vendor Payment Issues",
+        "enrichments": [
+          "supplier payment delayed",
+          "vendor invoice not paid",
+          "payment to vendor failed",
+          "third party billing problem",
+          "contractor payment issue"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Device Management",
+    "subCategories": [
+      {
+        "name": "Intune Enrollment",
+        "enrichments": [
+          "cannot enroll device Intune",
+          "MDM enrollment failed",
+          "device registration error",
+          "Intune enrollment stuck",
+          "mobile device management setup"
+        ]
+      },
+      {
+        "name": "Compliance Failure",
+        "enrichments": [
+          "device not compliant Intune",
+          "compliance policy violation",
+          "device health check failed",
+          "non-compliant device warning",
+          "device blocked not compliant"
+        ]
+      },
+      {
+        "name": "App Deployment",
+        "enrichments": [
+          "application not installing Intune",
+          "app deployment failed",
+          "company portal app missing",
+          "managed app not available",
+          "app push not working"
+        ]
+      },
+      {
+        "name": "Configuration Policies",
+        "enrichments": [
+          "device policy not applying",
+          "configuration profile error",
+          "policy conflict Intune",
+          "settings not pushed device",
+          "MDM policy issues"
+        ]
+      },
+      {
+        "name": "Device Wipe",
+        "enrichments": [
+          "remote wipe device",
+          "factory reset mobile",
+          "erase company data",
+          "lost device wipe request",
+          "retire device Intune"
+        ]
+      },
+      {
+        "name": "Company Portal Issues",
+        "enrichments": [
+          "Company Portal not working",
+          "cannot access Company Portal",
+          "Company Portal login failed",
+          "app installation portal error",
+          "Company Portal crash"
+        ]
+      },
+      {
+        "name": "Certificate Problems",
+        "enrichments": [
+          "device certificate expired",
+          "SCEP certificate issue",
+          "certificate enrollment failed",
+          "WiFi certificate error",
+          "authentication certificate missing"
+        ]
+      },
+      {
+        "name": "Mobile Device Settings",
+        "enrichments": [
+          "mobile device configuration",
+          "smartphone settings wrong",
+          "device restrictions issue",
+          "mobile policy settings",
+          "phone configuration problem"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Printing & Scanning",
+    "subCategories": [
+      {
+        "name": "Printer Offline",
+        "enrichments": [
+          "printer showing offline",
+          "printer not responding",
+          "printer status offline",
+          "cannot print printer offline",
+          "printer disconnected network"
+        ]
+      },
+      {
+        "name": "Driver Installation",
+        "enrichments": [
+          "need printer driver installed",
+          "printer driver missing",
+          "driver installation failed",
+          "printer driver update",
+          "cannot install printer software"
+        ]
+      },
+      {
+        "name": "Print Queue Issues",
+        "enrichments": [
+          "print job stuck in queue",
+          "print spooler error",
+          "documents not printing queue",
+          "clear print queue",
+          "queue jammed with jobs"
+        ]
+      },
+      {
+        "name": "Scanning Errors",
+        "enrichments": [
+          "scanner not working",
+          "cannot scan to email",
+          "scan to folder failing",
+          "scanner error message",
+          "scan job failed"
+        ]
+      },
+      {
+        "name": "Print Quality",
+        "enrichments": [
+          "printout quality poor",
+          "faded prints",
+          "blurry printing",
+          "streaks on printed pages",
+          "color printing incorrect",
+          "print quality degraded"
+        ]
+      },
+      {
+        "name": "Network Printer Access",
+        "enrichments": [
+          "cannot find network printer",
+          "printer network connection failed",
+          "shared printer not accessible",
+          "printer IP address not responding",
+          "network printer offline",
+          "WiFi printer not connecting",
+          "wireless printer connection issues"
+        ]
+      },
+      {
+        "name": "Toner Requests",
+        "enrichments": [
+          "need new toner cartridge",
+          "toner low replacement",
+          "ink cartridge request",
+          "order printer supplies",
+          "toner empty need replacement"
+        ]
+      },
+      {
+        "name": "Billing Codes",
+        "enrichments": [
+          "printer billing code needed",
+          "department code for printing",
+          "print cost center",
+          "printer charge code",
+          "billing for print jobs"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Remote Work Setup",
+    "subCategories": [
+      {
+        "name": "Home Office Setup",
+        "enrichments": [
+          "work from home equipment",
+          "home office setup help",
+          "remote work hardware",
+          "home workspace configuration",
+          "WFH setup assistance"
+        ]
+      },
+      {
+        "name": "VPN Requirements",
+        "enrichments": [
+          "VPN setup for home",
+          "remote VPN configuration",
+          "VPN client installation help",
+          "home VPN connection",
+          "VPN access request remote"
+        ]
+      },
+      {
+        "name": "Bandwidth Problems",
+        "enrichments": [
+          "slow internet working from home",
+          "bandwidth insufficient remote",
+          "connection speed slow home",
+          "network capacity issues WFH",
+          "video call bandwidth problems"
+        ]
+      },
+      {
+        "name": "Remote Desktop",
+        "enrichments": [
+          "RDP not connecting home",
+          "remote desktop access",
+          "virtual desktop setup",
+          "cannot connect to work computer",
+          "remote desktop session issues"
+        ]
+      },
+      {
+        "name": "VDI Login",
+        "enrichments": [
+          "virtual desktop infrastructure login",
+          "VDI session failed",
+          "Citrix login issues",
+          "virtual machine access",
+          "cloud desktop connection"
+        ]
+      },
+      {
+        "name": "Hardware Setup",
+        "enrichments": [
+          "home office equipment setup",
+          "laptop docking at home",
+          "monitor setup home office",
+          "peripheral devices home",
+          "ergonomic setup home"
+        ]
+      },
+      {
+        "name": "Audio & Video Setup",
+        "enrichments": [
+          "webcam setup home office",
+          "headset configuration WFH",
+          "microphone not working home",
+          "camera setup home office",
+          "audio devices home setup"
+        ]
+      },
+      {
+        "name": "WiFi Extenders",
+        "enrichments": [
+          "WiFi range extender needed",
+          "weak WiFi signal home office",
+          "mesh network setup home",
+          "WiFi booster request",
+          "home network coverage issues"
+        ]
+      }
+    ]
+  },
+  {
+    "mainCategory": "Other",
+    "subCategories": [
+      {
+        "name": "General Inquiry",
+        "enrichments": [
+          "general question",
+          "information request",
+          "how do I",
+          "general help needed",
+          "where can I find"
+        ]
+      },
+      {
+        "name": "Not Categorized",
+        "enrichments": [
+          "uncategorized issue",
+          "cannot classify",
+          "unclear request",
+          "mixed issue types",
+          "ambiguous problem"
+        ]
+      },
+      {
+        "name": "Request for Information",
+        "enrichments": [
+          "need information about",
+          "documentation request",
+          "policy information",
+          "procedure question",
+          "how to guide needed"
+        ]
+      },
+      {
+        "name": "Feedback",
+        "enrichments": [
+          "provide feedback",
+          "suggestion for improvement",
+          "complaint",
+          "service feedback",
+          "experience review"
+        ]
+      },
+      {
+        "name": "Unknown Issue",
+        "enrichments": [
+          "not sure what problem is",
+          "unclear issue",
+          "something is wrong",
+          "general error",
+          "unidentified problem"
+        ]
+      }
+    ]
+  }
+]

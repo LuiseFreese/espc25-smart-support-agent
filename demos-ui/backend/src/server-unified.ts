@@ -1339,9 +1339,61 @@ app.get('/api/health', (req, res) => {
             agenticSearch: '/api/agentic-search',
             multiAgent: '/api/multi-agent',
             streamingRag: '/api/streaming-rag',
-            multimodalRag: '/api/multimodal-rag'
+            multimodalRag: '/api/multimodal-rag',
+            hierarchicalClassify: '/api/hierarchical-classify'
         }
     });
+});
+
+// Demo 09: Hierarchical Classification
+app.post('/api/hierarchical-classify', async (req, res) => {
+    try {
+        const { text } = req.body;
+
+        if (!text) {
+            return res.status(400).json({ error: 'Text is required' });
+        }
+
+        console.log('🎯 Hierarchical classification request:', text.substring(0, 100));
+
+        // Get RAG function URL and key from environment
+        const ragFunctionUrl = process.env.RAG_FUNCTION_URL || 'https://func-rag-7egpzzovabxku.azurewebsites.net/api/hierarchical-classify';
+        const ragFunctionKey = process.env.RAG_FUNCTION_KEY;
+
+        if (!ragFunctionKey) {
+            console.error('❌ RAG_FUNCTION_KEY not configured');
+            return res.status(500).json({ error: 'Classification service not configured' });
+        }
+
+        // Call the deployed Python hierarchical classification function
+        const response = await fetch(ragFunctionUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-functions-key': ragFunctionKey
+            },
+            body: JSON.stringify({ text })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('❌ Classification function error:', response.status, errorText);
+            return res.status(response.status).json({ 
+                error: 'Classification failed',
+                details: errorText
+            });
+        }
+
+        const result = await response.json();
+        console.log('✅ Classification result:', result.mainCategory, '/', result.subCategory, '-', Math.round(result.confidence * 100) + '%');
+
+        res.json(result);
+    } catch (error) {
+        console.error('❌ Hierarchical classification error:', error);
+        res.status(500).json({ 
+            error: error instanceof Error ? error.message : 'Classification failed' 
+        });
+    }
 });
 
 app.listen(PORT, () => {
@@ -1352,6 +1404,7 @@ app.listen(PORT, () => {
     console.log(`Agent Tools (Demo 03): POST /api/agent-tools`);
     console.log(`Agentic Retrieval (Demo 06): POST /api/agentic-search`);
     console.log(`Multi-Agent (Demo 07): POST /api/multi-agent`);
+    console.log(`Hierarchical Classification (Demo 09): POST /api/hierarchical-classify`);
     console.log(`Streaming RAG (Demo 02 Toggle): POST /api/streaming-rag`);
     console.log(`Multi-Modal RAG (Demo 02 Image): POST /api/multimodal-rag`);
 });

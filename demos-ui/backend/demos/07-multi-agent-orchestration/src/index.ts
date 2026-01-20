@@ -121,12 +121,10 @@ export async function runMultiAgentOrchestrator(userMessage: string): Promise<Or
 
         // Update ticket with AI response and confidence
         if (ticketId && !ticketResponse.meta?.simulated) {
-            // Convert confidence from 0.0-1.0 to 0-100 for Int32 storage
-            const confidencePercent = Math.round((ragResponse.confidence || 0) * 100);
             await updateTicketWithAIResponse(
                 ticketId,
                 ragResponse.text,
-                confidencePercent
+                ragResponse.confidence || 0
             );
         }
 

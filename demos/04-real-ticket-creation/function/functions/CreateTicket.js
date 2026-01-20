@@ -15,6 +15,7 @@ async function createTicket(request, context) {
     try {
         // Parse request body
         const body = await request.json();
+        context.log('CreateTicket received body:', JSON.stringify(body, null, 2));
         const { description, userEmail, category, priority, aiResponse, confidence } = body;
         // Validate required fields
         if (!description || !userEmail) {
@@ -37,6 +38,7 @@ async function createTicket(request, context) {
         // Generate ticket ID
         const timestamp = new Date().toISOString().split('T')[0].replace(/-/g, '');
         const ticketID = `TKT-${timestamp}-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+        context.log(`Creating ticket with aiResponse length: ${aiResponse?.length || 0}, confidence: ${confidence}`);
         // Create ticket in Table Storage
         const tableService = new TableStorageService_1.TableStorageService();
         const rowKey = await tableService.createTicket({

@@ -7,7 +7,7 @@ An **event-driven IT support automation system** that processes support emails, 
 ### Progressive Demo Architecture (8 Demos)
 
 1. **Demo 01: Triage** - Keyword-based classification (Network/Access/Billing/Software)
-2. **Demo 02: RAG Search** - Knowledge base retrieval with confidence scoring
+2. **Demo 02: RAG Search** - Knowledge base retrieval with confidence scoring + **Hierarchical Classification** (15 categories, 125 subcategories, deployed Dec 9, 2024)
    - **Voice Integration**: Bidirectional voice with Azure Speech (STT + TTS) 🎤
    - **Streaming Mode**: Optional real-time token-by-token response streaming via toggle
    - **Multi-Modal**: Optional image upload for visual analysis (GPT-5.1-chat vision capabilities)
@@ -31,6 +31,7 @@ An **event-driven IT support automation system** that processes support emails, 
 
 **AI Decision Pipeline:**
 - **Step 1 - Triage:** Keyword matching → Category + Priority (fast, deterministic)
+  - **Step 1b - Hierarchical Classification:** If category="Other" → Embedding-based classification (15 categories, 125 subcategories, confidence threshold: 0.6)
 - **Step 2 - RAG Search:** Hybrid vector + semantic search → Answer + Confidence (0.1-0.95)
 - **Step 3 - Route:** Confidence ≥0.7 = Auto-reply | <0.7 = Escalate to human
 

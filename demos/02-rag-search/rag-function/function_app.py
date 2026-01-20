@@ -6,6 +6,7 @@ from azure.search.documents import SearchClient
 from azure.core.credentials import AzureKeyCredential
 from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 from openai import AzureOpenAI
+from hierarchical_classifier import HierarchicalClassifier
 
 app = func.FunctionApp()
 
@@ -38,6 +39,14 @@ def get_source_url(title: str) -> str:
 # Global variables for lazy initialization
 _openai_client = None
 _search_client = None
+_hierarchical_classifier = None
+
+def get_hierarchical_classifier():
+    """Lazy initialization of hierarchical classifier"""
+    global _hierarchical_classifier
+    if _hierarchical_classifier is None:
+        _hierarchical_classifier = HierarchicalClassifier()
+    return _hierarchical_classifier
 
 def get_openai_client():
     """Lazy initialization of OpenAI client"""
@@ -275,6 +284,110 @@ Answer concisely based on the context above. If the context doesn't contain the 
 
     except Exception as e:
         logging.error(f"Error in RAG search: {str(e)}", exc_info=True)
+        return func.HttpResponse(
+            json.dumps({"error": f"Internal server error: {str(e)}"}),
+            mimetype="application/json",
+            status_code=500
+        )
+
+
+@app.route(route="hierarchical-classify", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+def hierarchical_classify(req: func.HttpRequest) -> func.HttpResponse:
+    """
+    Hierarchical ticket classification using embedding-based vector similarity.
+    Classifies tickets into mainCategory and subCategory based on taxonomy.
+    """
+    try:
+        # Parse request
+        req_body = req.get_json()
+        text = req_body.get('text')
+        
+        if not text:
+            return func.HttpResponse(
+                json.dumps({"error": "Missing 'text' field in request body"}),
+                mimetype="application/json",
+                status_code=400
+            )
+        
+        logging.info(f"Hierarchical classification request for: {text[:100]}...")
+        
+        # Get clients
+        openai_client = get_openai_client()
+        classifier = get_hierarchical_classifier()
+        
+        # Step 1: Generate embedding for the input text
+        logging.info("Generating embedding for ticket text")
+        embedding_response = openai_client.embeddings.create(
+            model="text-embedding-3-large",
+            input=text
+        )
+        text_embedding = embedding_response.data[0].embedding
+        
+        # Step 2: Classify using vector similarity
+        logging.info("Performing classification")
+        results = classifier.classify(text_embedding, top_k=3)
+        
+        # Step 3: LLM validation to boost confidence (semantic reranking)
+        top_match = results[0]
+        base_confidence = top_match['confidence']
+        
+        logging.info(f"Vector similarity result: {top_match['mainCategory']} / {top_match['subCategory']} (base confidence: {base_confidence:.3f})")
+        
+        # Use LLM to validate classification and boost confidence
+        validation_prompt = f"""You are a ticket classification validator. 
+        
+User's issue: "{text}"
+
+Proposed classification:
+- Main Category: {top_match['mainCategory']}
+- Sub Category: {top_match['subCategory']}
+
+Does this classification seem accurate? Respond with ONLY:
+- "EXCELLENT" if perfect match (user's issue clearly fits this category)
+- "GOOD" if good match (category is correct but not perfect wording)
+- "FAIR" if reasonable match (category makes sense)
+- "POOR" if incorrect (user's issue doesn't fit this category)"""
+
+        validation_response = openai_client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "You are a classification validator. Respond with ONLY one word: EXCELLENT, GOOD, FAIR, or POOR."},
+                {"role": "user", "content": validation_prompt}
+            ],
+            temperature=0,
+            max_tokens=10
+        )
+        
+        validation = validation_response.choices[0].message.content.strip().upper()
+        logging.info(f"LLM validation: {validation}")
+        
+        # Boost confidence based on LLM validation
+        if validation == "EXCELLENT":
+            final_confidence = min(base_confidence * 1.5, 0.99)  # Boost to 80%+
+        elif validation == "GOOD":
+            final_confidence = min(base_confidence * 1.3, 0.95)  # Moderate boost
+        elif validation == "FAIR":
+            final_confidence = min(base_confidence * 1.1, 0.90)  # Small boost
+        else:  # POOR
+            final_confidence = base_confidence * 0.8  # Reduce confidence
+        
+        logging.info(f"Final classification: {top_match['mainCategory']} / {top_match['subCategory']} (base: {base_confidence:.3f}, validation: {validation}, final: {final_confidence:.3f})")
+        
+        return func.HttpResponse(
+            json.dumps({
+                "mainCategory": top_match['mainCategory'],
+                "subCategory": top_match['subCategory'],
+                "confidence": round(final_confidence, 3),
+                "validationQuality": validation,
+                "baseConfidence": round(base_confidence, 3),
+                "alternativeMatches": results[1:3]  # Include top 2 alternatives
+            }),
+            mimetype="application/json",
+            status_code=200
+        )
+    
+    except Exception as e:
+        logging.error(f"Error in hierarchical classification: {str(e)}", exc_info=True)
         return func.HttpResponse(
             json.dumps({"error": f"Internal server error: {str(e)}"}),
             mimetype="application/json",

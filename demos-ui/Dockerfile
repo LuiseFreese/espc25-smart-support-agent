@@ -3,20 +3,20 @@
 FROM node:20-alpine AS frontend-builder
 
 WORKDIR /app/frontend
-COPY frontend/package*.json ./
+COPY demos-ui/frontend/package*.json ./
 RUN npm ci --silent
 
-COPY frontend/ ./
+COPY demos-ui/frontend/ ./
 RUN npm run build
 
 # Stage 2: Build backend
 FROM node:20-alpine AS backend-builder
 
 WORKDIR /app/backend
-COPY backend/package*.json ./
+COPY demos-ui/backend/package*.json ./
 RUN npm ci --silent
 
-COPY backend/ ./
+COPY demos-ui/backend/ ./
 RUN npm run build
 
 # Stage 2.5: Build Demo 03 agent

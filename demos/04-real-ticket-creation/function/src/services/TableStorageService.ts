@@ -1,17 +1,5 @@
 import { TableClient, AzureNamedKeyCredential } from '@azure/data-tables';
-
-export interface SupportTicket {
-  Title: string;
-  Description?: string;
-  Status: string;
-  Priority: string;
-  Category: string;
-  CustomerEmail: string;
-  AIResponse: string;
-  TicketID: string;
-  Confidence: number;
-  EmailMessageId?: string;  // For deduplication
-}
+import { SupportTicket } from '../models/Ticket';
 
 /**
  * Service for storing support tickets in Azure Table Storage.
@@ -82,6 +70,7 @@ export class TableStorageService {
         Status: ticket.Status,
         Priority: ticket.Priority,
         Category: ticket.Category,
+        SubCategory: ticket.SubCategory || '',  // New field for hierarchical classification
         CustomerEmail: ticket.CustomerEmail,
         AIResponse: ticket.AIResponse,
         TicketID: ticket.TicketID,

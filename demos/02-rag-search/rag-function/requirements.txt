@@ -3,3 +3,4 @@ azure-search-documents>=11.4.0
 azure-identity
 openai
 python-dotenv
+numpy

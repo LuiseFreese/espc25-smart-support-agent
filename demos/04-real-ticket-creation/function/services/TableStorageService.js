@@ -61,6 +61,7 @@ class TableStorageService {
                 Status: ticket.Status,
                 Priority: ticket.Priority,
                 Category: ticket.Category,
+                SubCategory: ticket.SubCategory || '', // New field for hierarchical classification
                 CustomerEmail: ticket.CustomerEmail,
                 AIResponse: ticket.AIResponse,
                 TicketID: ticket.TicketID,

@@ -1,0 +1,492 @@
+[
+  {
+    "id": 1,
+    "text": "I can't reset my password, the link expired",
+    "expectedCategory": "Access",
+    "expectedSubCategory": "Password Reset",
+    "priority": "Medium"
+  },
+  {
+    "id": 2,
+    "text": "My account is locked after too many failed login attempts",
+    "expectedCategory": "Access",
+    "expectedSubCategory": "Account Lockout",
+    "priority": "High"
+  },
+  {
+    "id": 3,
+    "text": "MFA authentication app is not working on my phone",
+    "expectedCategory": "Access",
+    "expectedSubCategory": "Multi-Factor Authentication",
+    "priority": "High"
+  },
+  {
+    "id": 4,
+    "text": "Single sign-on is not redirecting me properly",
+    "expectedCategory": "Access",
+    "expectedSubCategory": "Single Sign-On",
+    "priority": "Medium"
+  },
+  {
+    "id": 5,
+    "text": "Need permission to access the finance shared folder",
+    "expectedCategory": "Access",
+    "expectedSubCategory": "Group Permissions",
+    "priority": "Medium"
+  },
+  {
+    "id": 6,
+    "text": "VPN keeps disconnecting every few minutes",
+    "expectedCategory": "Network",
+    "expectedSubCategory": "VPN",
+    "priority": "High"
+  },
+  {
+    "id": 7,
+    "text": "Cannot connect to office WiFi network",
+    "expectedCategory": "Network",
+    "expectedSubCategory": "WiFi Connectivity",
+    "priority": "Medium"
+  },
+  {
+    "id": 8,
+    "text": "Ethernet connection not working at my desk",
+    "expectedCategory": "Network",
+    "expectedSubCategory": "LAN Connectivity",
+    "priority": "Medium"
+  },
+  {
+    "id": 9,
+    "text": "Website is blocked by firewall, need access to download tools",
+    "expectedCategory": "Network",
+    "expectedSubCategory": "Firewall Block",
+    "priority": "Medium"
+  },
+  {
+    "id": 10,
+    "text": "Proxy settings are preventing me from browsing",
+    "expectedCategory": "Network",
+    "expectedSubCategory": "Proxy Issues",
+    "priority": "Medium"
+  },
+  {
+    "id": 11,
+    "text": "Outlook is not receiving new emails",
+    "expectedCategory": "Email & Calendar",
+    "expectedSubCategory": "Sync Issues",
+    "priority": "High"
+  },
+  {
+    "id": 12,
+    "text": "Cannot send email, getting delivery failure notification",
+    "expectedCategory": "Email & Calendar",
+    "expectedSubCategory": "Message Delivery Failure",
+    "priority": "High"
+  },
+  {
+    "id": 13,
+    "text": "Need access to the sales team shared mailbox",
+    "expectedCategory": "Email & Calendar",
+    "expectedSubCategory": "Shared Mailbox Access",
+    "priority": "Medium"
+  },
+  {
+    "id": 14,
+    "text": "Cannot schedule a meeting for next week, calendar is not working",
+    "expectedCategory": "Email & Calendar",
+    "expectedSubCategory": "Meeting Scheduling",
+    "priority": "Medium"
+  },
+  {
+    "id": 15,
+    "text": "My mailbox is full, need more storage quota",
+    "expectedCategory": "Email & Calendar",
+    "expectedSubCategory": "Quota Exceeded",
+    "priority": "Medium"
+  },
+  {
+    "id": 16,
+    "text": "Entra ID login failing with authentication error",
+    "expectedCategory": "Identity",
+    "expectedSubCategory": "Entra ID Login",
+    "priority": "High"
+  },
+  {
+    "id": 17,
+    "text": "Conditional access policy is blocking me from logging in",
+    "expectedCategory": "Identity",
+    "expectedSubCategory": "Conditional Access",
+    "priority": "High"
+  },
+  {
+    "id": 18,
+    "text": "My device shows as non-compliant and I can't access resources",
+    "expectedCategory": "Identity",
+    "expectedSubCategory": "Device Compliance",
+    "priority": "High"
+  },
+  {
+    "id": 19,
+    "text": "Need to update my security questions for account recovery",
+    "expectedCategory": "Identity",
+    "expectedSubCategory": "Security Questions",
+    "priority": "Low"
+  },
+  {
+    "id": 20,
+    "text": "Password has expired, need to reset it",
+    "expectedCategory": "Identity",
+    "expectedSubCategory": "Expired Credentials",
+    "priority": "High"
+  },
+  {
+    "id": 21,
+    "text": "Laptop screen is flickering and showing lines",
+    "expectedCategory": "Hardware",
+    "expectedSubCategory": "Laptop Issues",
+    "priority": "Medium"
+  },
+  {
+    "id": 22,
+    "text": "Desktop computer won't turn on this morning",
+    "expectedCategory": "Hardware",
+    "expectedSubCategory": "Desktop Issues",
+    "priority": "High"
+  },
+  {
+    "id": 23,
+    "text": "Second monitor is not being detected",
+    "expectedCategory": "Hardware",
+    "expectedSubCategory": "Monitor Setup",
+    "priority": "Medium"
+  },
+  {
+    "id": 24,
+    "text": "Docking station USB ports stopped working",
+    "expectedCategory": "Hardware",
+    "expectedSubCategory": "Docking Station",
+    "priority": "Medium"
+  },
+  {
+    "id": 25,
+    "text": "Wireless keyboard keeps disconnecting",
+    "expectedCategory": "Hardware",
+    "expectedSubCategory": "Keyboard & Mouse",
+    "priority": "Low"
+  },
+  {
+    "id": 26,
+    "text": "Need to install Adobe Creative Cloud on my computer",
+    "expectedCategory": "Software",
+    "expectedSubCategory": "Installation Request",
+    "priority": "Medium"
+  },
+  {
+    "id": 27,
+    "text": "My Microsoft Office license shows as expired",
+    "expectedCategory": "Software",
+    "expectedSubCategory": "Licensing Issues",
+    "priority": "High"
+  },
+  {
+    "id": 28,
+    "text": "Excel keeps crashing when I open large files",
+    "expectedCategory": "Software",
+    "expectedSubCategory": "Application Crashes",
+    "priority": "Medium"
+  },
+  {
+    "id": 29,
+    "text": "Need Windows updates installed on my laptop",
+    "expectedCategory": "Software",
+    "expectedSubCategory": "Updates & Patching",
+    "priority": "Medium"
+  },
+  {
+    "id": 30,
+    "text": "Computer is running very slow, taking forever to start",
+    "expectedCategory": "Software",
+    "expectedSubCategory": "Performance Issues",
+    "priority": "Medium"
+  },
+  {
+    "id": 31,
+    "text": "No audio in Teams meeting, microphone not working",
+    "expectedCategory": "Microsoft Teams",
+    "expectedSubCategory": "Meeting Audio",
+    "priority": "High"
+  },
+  {
+    "id": 32,
+    "text": "Camera is not working in Teams video call",
+    "expectedCategory": "Microsoft Teams",
+    "expectedSubCategory": "Meeting Video",
+    "priority": "High"
+  },
+  {
+    "id": 33,
+    "text": "Cannot access Teams chat, messages not loading",
+    "expectedCategory": "Microsoft Teams",
+    "expectedSubCategory": "Chat Access",
+    "priority": "Medium"
+  },
+  {
+    "id": 34,
+    "text": "Teams login keeps failing with error code",
+    "expectedCategory": "Microsoft Teams",
+    "expectedSubCategory": "Teams Login",
+    "priority": "High"
+  },
+  {
+    "id": 35,
+    "text": "Need access to the project team private channel",
+    "expectedCategory": "Microsoft Teams",
+    "expectedSubCategory": "Channel Permissions",
+    "priority": "Medium"
+  },
+  {
+    "id": 36,
+    "text": "Cannot open SharePoint site, getting access denied",
+    "expectedCategory": "SharePoint & OneDrive",
+    "expectedSubCategory": "SharePoint Access",
+    "priority": "Medium"
+  },
+  {
+    "id": 37,
+    "text": "OneDrive files are not syncing to my computer",
+    "expectedCategory": "SharePoint & OneDrive",
+    "expectedSubCategory": "File Sync",
+    "priority": "Medium"
+  },
+  {
+    "id": 38,
+    "text": "Don't have permission to edit this SharePoint document",
+    "expectedCategory": "SharePoint & OneDrive",
+    "expectedSubCategory": "Permission Issues",
+    "priority": "Medium"
+  },
+  {
+    "id": 39,
+    "text": "Need to create a new SharePoint site for our department",
+    "expectedCategory": "SharePoint & OneDrive",
+    "expectedSubCategory": "Site Creation",
+    "priority": "Low"
+  },
+  {
+    "id": 40,
+    "text": "OneDrive storage is full, need more space",
+    "expectedCategory": "SharePoint & OneDrive",
+    "expectedSubCategory": "OneDrive Storage",
+    "priority": "Medium"
+  },
+  {
+    "id": 41,
+    "text": "Cannot login to SAP production environment",
+    "expectedCategory": "Business Applications",
+    "expectedSubCategory": "SAP Access",
+    "priority": "High"
+  },
+  {
+    "id": 42,
+    "text": "SAP is showing error when I try to submit purchase order",
+    "expectedCategory": "Business Applications",
+    "expectedSubCategory": "SAP Errors",
+    "priority": "High"
+  },
+  {
+    "id": 43,
+    "text": "Dynamics 365 login is not working",
+    "expectedCategory": "Business Applications",
+    "expectedSubCategory": "Dynamics Access",
+    "priority": "High"
+  },
+  {
+    "id": 44,
+    "text": "Customer data is missing in CRM system",
+    "expectedCategory": "Business Applications",
+    "expectedSubCategory": "Dynamics Data Issues",
+    "priority": "High"
+  },
+  {
+    "id": 45,
+    "text": "Cannot access Salesforce, getting timeout error",
+    "expectedCategory": "Business Applications",
+    "expectedSubCategory": "CRM Login",
+    "priority": "High"
+  },
+  {
+    "id": 46,
+    "text": "Received suspicious email asking for password",
+    "expectedCategory": "Security",
+    "expectedSubCategory": "Phishing Reports",
+    "priority": "High"
+  },
+  {
+    "id": 47,
+    "text": "Antivirus detected malware on my computer",
+    "expectedCategory": "Security",
+    "expectedSubCategory": "Malware Detection",
+    "priority": "High"
+  },
+  {
+    "id": 48,
+    "text": "Unusual login activity detected on my account",
+    "expectedCategory": "Security",
+    "expectedSubCategory": "Suspicious Activity",
+    "priority": "High"
+  },
+  {
+    "id": 49,
+    "text": "Someone accessed my account without permission",
+    "expectedCategory": "Security",
+    "expectedSubCategory": "Unauthorized Access",
+    "priority": "High"
+  },
+  {
+    "id": 50,
+    "text": "Getting security alert about data leak",
+    "expectedCategory": "Security",
+    "expectedSubCategory": "Security Alerts",
+    "priority": "High"
+  },
+  {
+    "id": 51,
+    "text": "Invoice amount is wrong, need to dispute the charge",
+    "expectedCategory": "Payments & Billing",
+    "expectedSubCategory": "Invoice Dispute",
+    "priority": "Medium"
+  },
+  {
+    "id": 52,
+    "text": "I was charged twice for the same service",
+    "expectedCategory": "Payments & Billing",
+    "expectedSubCategory": "Double Charge",
+    "priority": "High"
+  },
+  {
+    "id": 53,
+    "text": "Need refund for cancelled subscription",
+    "expectedCategory": "Payments & Billing",
+    "expectedSubCategory": "Refund Request",
+    "priority": "Medium"
+  },
+  {
+    "id": 54,
+    "text": "Which cost center should I use for this expense?",
+    "expectedCategory": "Payments & Billing",
+    "expectedSubCategory": "Cost Center Questions",
+    "priority": "Low"
+  },
+  {
+    "id": 55,
+    "text": "Monthly subscription payment failed",
+    "expectedCategory": "Payments & Billing",
+    "expectedSubCategory": "Payment Failure",
+    "priority": "High"
+  },
+  {
+    "id": 56,
+    "text": "Cannot enroll my device in Intune",
+    "expectedCategory": "Device Management",
+    "expectedSubCategory": "Intune Enrollment",
+    "priority": "Medium"
+  },
+  {
+    "id": 57,
+    "text": "Device showing as non-compliant in Company Portal",
+    "expectedCategory": "Device Management",
+    "expectedSubCategory": "Compliance Failure",
+    "priority": "High"
+  },
+  {
+    "id": 58,
+    "text": "Need app deployed to my mobile device",
+    "expectedCategory": "Device Management",
+    "expectedSubCategory": "App Deployment",
+    "priority": "Medium"
+  },
+  {
+    "id": 59,
+    "text": "Company Portal login is not working",
+    "expectedCategory": "Device Management",
+    "expectedSubCategory": "Company Portal Issues",
+    "priority": "Medium"
+  },
+  {
+    "id": 60,
+    "text": "Certificate expired on my device",
+    "expectedCategory": "Device Management",
+    "expectedSubCategory": "Certificate Problems",
+    "priority": "High"
+  },
+  {
+    "id": 61,
+    "text": "Printer shows offline but it's turned on",
+    "expectedCategory": "Printing & Scanning",
+    "expectedSubCategory": "Printer Offline",
+    "priority": "Medium"
+  },
+  {
+    "id": 62,
+    "text": "Need printer driver installed for HP LaserJet",
+    "expectedCategory": "Printing & Scanning",
+    "expectedSubCategory": "Driver Installation",
+    "priority": "Medium"
+  },
+  {
+    "id": 63,
+    "text": "Print job stuck in queue, won't print",
+    "expectedCategory": "Printing & Scanning",
+    "expectedSubCategory": "Print Queue Issues",
+    "priority": "Medium"
+  },
+  {
+    "id": 64,
+    "text": "Scanner is not working, cannot scan documents",
+    "expectedCategory": "Printing & Scanning",
+    "expectedSubCategory": "Scanning Errors",
+    "priority": "Medium"
+  },
+  {
+    "id": 65,
+    "text": "Printed pages have streaks and poor quality",
+    "expectedCategory": "Printing & Scanning",
+    "expectedSubCategory": "Print Quality",
+    "priority": "Low"
+  },
+  {
+    "id": 66,
+    "text": "Need help setting up my home office equipment",
+    "expectedCategory": "Remote Work Setup",
+    "expectedSubCategory": "Home Office Setup",
+    "priority": "Medium"
+  },
+  {
+    "id": 67,
+    "text": "VPN required for remote work, need installation",
+    "expectedCategory": "Remote Work Setup",
+    "expectedSubCategory": "VPN Requirements",
+    "priority": "Medium"
+  },
+  {
+    "id": 68,
+    "text": "Internet is too slow for video calls from home",
+    "expectedCategory": "Remote Work Setup",
+    "expectedSubCategory": "Bandwidth Problems",
+    "priority": "Medium"
+  },
+  {
+    "id": 69,
+    "text": "Remote desktop connection is failing",
+    "expectedCategory": "Remote Work Setup",
+    "expectedSubCategory": "Remote Desktop",
+    "priority": "High"
+  },
+  {
+    "id": 70,
+    "text": "Cannot login to virtual desktop infrastructure",
+    "expectedCategory": "Remote Work Setup",
+    "expectedSubCategory": "VDI Login",
+    "priority": "High"
+  }
+]

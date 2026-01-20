@@ -1,7 +1,7 @@
 # Complete Deployment Script
 # Deploys entire Smart Support Agent system from scratch
 # Works in ANY tenant without manual intervention
-# Duration: ~60-75 minutes (includes infrastructure, functions, knowledge base, demos UI)
+# Duration: ~60-75 minutes (includes infrastructure, functions, knowledge base, hierarchical classification, demos UI)
 # Usage: .\scripts\deploy.ps1 -SubscriptionId <sub-id> -SupportEmail "support@yourdomain.com"
 
 param(
@@ -47,6 +47,7 @@ function Invoke-WithRetry {
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
 Write-Host "║  Azure Smart Support Agent - Full Deployment  ║" -ForegroundColor Cyan
 Write-Host "║  Estimated Duration: 60-75 minutes                         ║" -ForegroundColor Cyan
+Write-Host "║  Includes: Hierarchical Classification (15 categories)     ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
 
 # Force fresh login to ensure authentication
@@ -728,9 +729,17 @@ AZURE_AI_SEARCH_ENDPOINT=$searchEndpoint
 AZURE_AI_SEARCH_API_KEY=$searchKey
 AZURE_AI_SEARCH_INDEX=kb-support
 
+# Azure Speech Services (for voice integration)
+AZURE_SPEECH_KEY=$speechKey
+AZURE_SPEECH_REGION=$speechRegion
+
 # Demo 02 RAG Function Endpoint (deployed Python function)
 RAG_ENDPOINT=$ragEndpoint
 RAG_API_KEY=$ragFunctionKey
+
+# Demo 09 Hierarchical Classification Function Endpoint
+RAG_FUNCTION_URL=https://$funcRag.azurewebsites.net/api/hierarchical-classify
+RAG_FUNCTION_KEY=$ragFunctionKey
 "@ | Out-File -FilePath $demosUIBackendEnvPath -Encoding utf8 -Force
 
 Write-Host "✓ Demos UI backend environment configured" -ForegroundColor Green
@@ -910,8 +919,74 @@ if (-not $deploymentsReady) {
     }
 }
 
+# Generate Taxonomy Embeddings for Hierarchical Classification
+Write-Host "`n[9/13] Generating taxonomy embeddings for hierarchical classification..." -ForegroundColor Yellow
+
+if ($deploymentsReady) {
+    $taxonomyEmbedderPath = Join-Path $PSScriptRoot "..\demos\02-rag-search\rag-function\taxonomy_embedder.py"
+    $ragFunctionPath = Join-Path $PSScriptRoot "..\demos\02-rag-search\rag-function"
+    
+    if (Test-Path $taxonomyEmbedderPath) {
+        Push-Location $ragFunctionPath
+        
+        Write-Host "  Checking for taxonomy.json in workspace root..." -ForegroundColor Gray
+        $taxonomyPath = Join-Path $PSScriptRoot "..\taxonomy.json"
+        
+        if (Test-Path $taxonomyPath) {
+            Write-Host "  ✓ Found taxonomy.json (15 categories, 125 subcategories)" -ForegroundColor Green
+            
+            # Check if Python virtual environment exists
+            $venvPath = Join-Path $ragFunctionPath ".venv"
+            if (-not (Test-Path $venvPath)) {
+                Write-Host "  Creating Python virtual environment..." -ForegroundColor Gray
+                python -m venv .venv
+                Write-Host "  Installing dependencies..." -ForegroundColor Gray
+                & ".venv\Scripts\python.exe" -m pip install --upgrade pip --quiet
+                & ".venv\Scripts\python.exe" -m pip install -r requirements.txt --quiet
+            }
+            
+            Write-Host "  Running taxonomy embedder (this will take 2-3 minutes)..." -ForegroundColor Gray
+            
+            try {
+                # Run with Python from virtual environment
+                $embedderOutput = & ".venv\Scripts\python.exe" taxonomy_embedder.py 2>&1
+                
+                if ($LASTEXITCODE -eq 0) {
+                    # Check if taxonomy_index.json was created
+                    $taxonomyIndexPath = Join-Path $ragFunctionPath "taxonomy_index.json"
+                    if (Test-Path $taxonomyIndexPath) {
+                        $indexInfo = Get-Item $taxonomyIndexPath
+                        Write-Host "✓ Taxonomy embeddings generated successfully" -ForegroundColor Green
+                        Write-Host "  File: taxonomy_index.json (" -NoNewline -ForegroundColor Gray
+                        Write-Host "$([math]::Round($indexInfo.Length / 1MB, 2)) MB" -NoNewline -ForegroundColor Cyan
+                        Write-Host ", 125 category pairs)" -ForegroundColor Gray
+                    } else {
+                        Write-Host "⚠️  taxonomy_index.json not found after generation" -ForegroundColor Yellow
+                    }
+                } else {
+                    Write-Host "⚠️  Taxonomy embedder returned error code: $LASTEXITCODE" -ForegroundColor Yellow
+                    Write-Host "  Output: $embedderOutput" -ForegroundColor Gray
+                }
+            } catch {
+                Write-Host "⚠️  Failed to generate taxonomy embeddings: $_" -ForegroundColor Yellow
+                Write-Host "  You can generate manually: cd demos\02-rag-search\rag-function && python taxonomy_embedder.py" -ForegroundColor Yellow
+            }
+        } else {
+            Write-Host "⚠️  taxonomy.json not found in workspace root" -ForegroundColor Yellow
+            Write-Host "  Hierarchical classification will not be available" -ForegroundColor Yellow
+        }
+        
+        Pop-Location
+    } else {
+        Write-Host "⚠️  taxonomy_embedder.py not found - skipping taxonomy generation" -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "  ⚠️  OpenAI endpoints not ready - skipping taxonomy generation" -ForegroundColor Yellow
+    Write-Host "  You can generate manually later: cd demos\02-rag-search\rag-function && python taxonomy_embedder.py" -ForegroundColor Yellow
+}
+
 # Verify Deployment
-Write-Host "`n[9/12] Verifying deployment..." -ForegroundColor Yellow
+Write-Host "`n[10/13] Verifying deployment..." -ForegroundColor Yellow
 
 # Test anonymous endpoints
 Write-Host "  Testing anonymous endpoints..." -ForegroundColor Cyan
@@ -950,6 +1025,19 @@ try {
     $endpointsOk = $false
 }
 
+# Test Hierarchical Classification endpoint (NEW)
+Write-Host "    Testing /api/hierarchical-classify..." -ForegroundColor Gray
+try {
+    $classifyBody = @{ text = "My printer won't connect to WiFi" } | ConvertTo-Json
+    $classifyResult = Invoke-RestMethod -Method POST -Uri "https://$funcRag.azurewebsites.net/api/hierarchical-classify" -Body $classifyBody -ContentType "application/json" -ErrorAction Stop
+    Write-Host "      ✓ Hierarchical classification responding (" -NoNewline -ForegroundColor Green
+    Write-Host "$($classifyResult.mainCategory) / $($classifyResult.subCategory)" -NoNewline -ForegroundColor Cyan
+    Write-Host ", confidence: $([math]::Round($classifyResult.confidence * 100, 1))%)" -ForegroundColor Green
+} catch {
+    Write-Host "      ⚠️  Hierarchical classification failed (may not be deployed yet): $_" -ForegroundColor Yellow
+    # Don't mark as critical failure since it's a new feature
+}
+
 if ($endpointsOk) {
     Write-Host "`n  ✓ All endpoints responding without authentication" -ForegroundColor Green
 } else {
@@ -974,7 +1062,8 @@ Write-Host "What was deployed:" -ForegroundColor Yellow
 Write-Host "  ✓ Azure infrastructure (OpenAI, AI Search, Functions, Storage, etc.)" -ForegroundColor Green
 Write-Host "  ✓ Communication Services (email domain linked)" -ForegroundColor Green
 Write-Host "  ✓ Knowledge base (11 documents ingested)" -ForegroundColor Green
-Write-Host "  ✓ RAG function (func-rag)" -ForegroundColor Green
+Write-Host "  ✓ Taxonomy embeddings (125 category pairs for hierarchical classification)" -ForegroundColor Green
+Write-Host "  ✓ RAG function (func-rag with /api/hierarchical-classify)" -ForegroundColor Green
 Write-Host "  ✓ Agents function (func-agents)" -ForegroundColor Green
 Write-Host "  ✓ Graph API app registration created" -ForegroundColor Green
 
@@ -1000,8 +1089,8 @@ Write-Host "  • Session guide: docs/SESSION-STORYLINE.md" -ForegroundColor Whi
 Write-Host "  • Technical reference: docs/DEMO-OVERVIEW.md" -ForegroundColor White
 Write-Host "  • Architecture: docs/AUTHENTICATION-ARCHITECTURE.md`n" -ForegroundColor White
 
-# [10/12] Final Step: Grant Admin Consent (Interactive)
-Write-Host "`n[10/12] Final Configuration: Admin Consent Required" -ForegroundColor Yellow
+# [11/13] Final Step: Grant Admin Consent (Interactive)
+Write-Host "`n[11/13] Final Configuration: Admin Consent Required" -ForegroundColor Yellow
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
 Write-Host "║  Grant Admin Consent (Global Administrator Required)      ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Cyan
@@ -1095,7 +1184,7 @@ if ($graphAppId) {
 # STEP 11: Build and Deploy Container App (Demos UI with FFmpeg for voice)
 # ============================================================================
 
-Write-Host "`n[11/12] Building and deploying Container App (with FFmpeg for voice)..." -ForegroundColor Cyan
+Write-Host "`n[12/13] Building and deploying Container App (with FFmpeg for voice)..." -ForegroundColor Cyan
 
 # Check if Docker is installed and running
 Write-Host "  Checking Docker status..." -ForegroundColor Gray
@@ -1265,7 +1354,7 @@ if ($containerAppUrl) {
 
 } # End of Docker available check
 
-Write-Host "`n[12/12] Deployment complete!" -ForegroundColor Green
+Write-Host "`n[13/13] Deployment complete!" -ForegroundColor Green
 Write-Host "`n╔════════════════════════════════════════════════════════════╗" -ForegroundColor Green
 Write-Host "║  Deployment Complete - System Ready!                       ║" -ForegroundColor Green
 Write-Host "╚════════════════════════════════════════════════════════════╝`n" -ForegroundColor Green

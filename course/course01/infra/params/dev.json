@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "swedencentral"
+    },
+    "environment": {
+      "value": "dev"
+    },
+    "openAiModelDeploymentName": {
+      "value": "gpt-35-turbo"
+    },
+    "openAiModelName": {
+      "value": "gpt-35-turbo"
+    },
+    "openAiModelVersion": {
+      "value": "0613"
+    },
+    "currentUserObjectId": {
+      "value": ""
+    }
+  }
+}

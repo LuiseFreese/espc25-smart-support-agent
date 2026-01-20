@@ -10,40 +10,39 @@ class AIService {
     triageApiKey;
     ragEndpoint;
     ragApiKey;
+    hierarchicalClassifyEndpoint;
     constructor() {
         this.triageEndpoint = process.env.TRIAGE_ENDPOINT || '';
         this.triageApiKey = process.env.TRIAGE_API_KEY || '';
         this.ragEndpoint = process.env.RAG_ENDPOINT || '';
         this.ragApiKey = process.env.RAG_API_KEY || '';
+        // Hierarchical classifier uses the same RAG function endpoint
+        this.hierarchicalClassifyEndpoint = this.ragEndpoint.replace('/api/rag-search', '/api/hierarchical-classify');
     }
     async triageTicket(emailBody) {
-        // If no triage endpoint configured, use keyword-based fallback
-        if (!this.triageEndpoint) {
-            return this.keywordBasedTriage(emailBody);
+        // Step 1: Try keyword-based triage first
+        const keywordResult = this.keywordBasedTriage(emailBody);
+        // Step 2: If category is "Other", use hierarchical classifier
+        if (keywordResult.category === 'Other') {
+            try {
+                const hierarchicalResult = await this.hierarchicalClassify(emailBody);
+                // If confidence is high enough, use hierarchical result
+                if (hierarchicalResult.confidence >= 0.6) {
+                    return {
+                        category: hierarchicalResult.mainCategory,
+                        subCategory: hierarchicalResult.subCategory,
+                        priority: keywordResult.priority, // Keep keyword-based priority
+                        confidence: hierarchicalResult.confidence
+                    };
+                }
+            }
+            catch (error) {
+                console.error('Hierarchical classification failed:', error);
+                // Fall through to return keyword result
+            }
         }
-        try {
-            const response = await axios_1.default.post(this.triageEndpoint, {
-                ticket_text: emailBody
-            }, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${this.triageApiKey}`
-                },
-                timeout: 30000
-            });
-            // Parse JSON string if needed (promptflow returns JSON as string)
-            const result = typeof response.data.result === 'string'
-                ? JSON.parse(response.data.result)
-                : response.data;
-            return {
-                category: result.category || 'Other',
-                priority: result.priority || 'Medium'
-            };
-        }
-        catch (error) {
-            console.error('Triage failed, using fallback:', error);
-            return this.keywordBasedTriage(emailBody);
-        }
+        // Return keyword-based result (either it wasn't "Other" or hierarchical failed)
+        return keywordResult;
     }
     // Public method for direct keyword-based triage
     async performTriage(emailBody) {
@@ -103,6 +102,33 @@ class AIService {
                 confidence: 0.3,
                 sources: []
             };
+        }
+    }
+    async hierarchicalClassify(text) {
+        try {
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+            // Add API key if configured
+            if (this.ragApiKey) {
+                headers['x-functions-key'] = this.ragApiKey;
+            }
+            const response = await axios_1.default.post(this.hierarchicalClassifyEndpoint, {
+                text: text
+            }, {
+                headers,
+                timeout: 30000 // 30s timeout
+            });
+            return {
+                mainCategory: response.data.mainCategory,
+                subCategory: response.data.subCategory,
+                confidence: response.data.confidence,
+                alternativeMatches: response.data.alternativeMatches || []
+            };
+        }
+        catch (error) {
+            console.error('Hierarchical classification failed:', error);
+            throw error;
         }
     }
 }

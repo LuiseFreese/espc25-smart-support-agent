@@ -1,6 +1,19 @@
 export interface TriageResult {
   category: string;
+  subCategory?: string;
   priority: string;
+  confidence?: number;
+}
+
+export interface HierarchicalTriageResult {
+  mainCategory: string;
+  subCategory: string;
+  confidence: number;
+  alternativeMatches?: Array<{
+    mainCategory: string;
+    subCategory: string;
+    confidence: number;
+  }>;
 }
 
 export interface RAGResult {
@@ -15,10 +28,12 @@ export interface SupportTicket {
   Status: string;
   Priority: string;
   Category: string;
+  SubCategory?: string;  // New field for hierarchical classification
   CustomerEmail: string;
   AIResponse: string;
   TicketID: string;
   Confidence: number;
+  EmailMessageId?: string;  // For email-based tickets
 }
 
 export interface EmailMessage {

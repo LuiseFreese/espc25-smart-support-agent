@@ -10,13 +10,20 @@ const OPENAI_ENDPOINT = process.env.AZURE_OPENAI_ENDPOINT!;
 const OPENAI_API_KEY = process.env.AZURE_OPENAI_API_KEY;
 const OPENAI_DEPLOYMENT = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-5-1-chat';
 const OPENAI_API_VERSION = process.env.AZURE_OPENAI_API_VERSION || '2024-08-01-preview';
-const FUNCTION_BASE_URL = process.env.AZURE_FUNCTION_APP_URL || 'https://func-agents-m4ia3p7llrr4u.azurewebsites.net/api';
+const FUNCTION_BASE_URL = process.env.AZURE_FUNCTION_APP_URL;
 const USE_MANAGED_IDENTITY = process.env.USE_MANAGED_IDENTITY === 'true';
 
 // Debug: Check if endpoint is loaded
 if (!OPENAI_ENDPOINT) {
   console.error('❌ AZURE_OPENAI_ENDPOINT not found in environment variables');
   console.error('   Check .env file at:', path.join(__dirname, '../../../.env'));
+  process.exit(1);
+}
+
+if (!FUNCTION_BASE_URL) {
+  console.error('❌ AZURE_FUNCTION_APP_URL not found in environment variables');
+  console.error('   This is required for Demo 03 tools (getOrderStatus, createTicket)');
+  console.error('   Set AZURE_FUNCTION_APP_URL=https://func-agents-<uniqueid>.azurewebsites.net/api');
   process.exit(1);
 }
 
@@ -137,46 +144,79 @@ async function callOpenAI(messages: Message[], toolChoice: any = 'auto'): Promis
 
 // Execute tool function
 async function executeToolCall(toolCall: ToolCall): Promise<string> {
-  const { name, arguments: argsStr } = toolCall.function;
-  const args = JSON.parse(argsStr);
+  try {
+    const { name, arguments: argsStr } = toolCall.function;
+    const args = JSON.parse(argsStr);
 
-  console.log(`Executing tool: ${name}`);
-  console.log(`   Arguments:`, args);
+    console.log(`Executing tool: ${name}`);
+    console.log(`   Arguments:`, JSON.stringify(args));
 
-  let result: any;
+    let result: any;
 
-  if (name === 'getOrderStatus') {
-    const response = await fetch(`${FUNCTION_BASE_URL}/getorderstatus?orderId=${args.orderId}`);
+    if (name === 'getOrderStatus') {
+      try {
+        const response = await fetch(`${FUNCTION_BASE_URL}/getorderstatus?orderId=${args.orderId}`);
 
-    if (!response.ok) {
-      return JSON.stringify({
-        error: `Function returned ${response.status}: ${response.statusText}`,
-        message: 'The order status service is currently unavailable. Please try again later.'
-      });
-    }
+        if (!response.ok) {
+          const errorResult = {
+            error: `Function returned ${response.status}: ${response.statusText}`,
+            message: 'The order status service is currently unavailable. Please try again later.'
+          };
+          console.log(`   Result:`, JSON.stringify(errorResult));
+          return JSON.stringify(errorResult);
+        }
 
-    result = await response.json();
+        result = await response.json();
+      } catch (fetchError: any) {
+        const errorResult = {
+          error: `Fetch failed: ${fetchError.message}`,
+          message: 'Could not connect to order status service.'
+        };
+        console.log(`   Result:`, JSON.stringify(errorResult));
+        return JSON.stringify(errorResult);
+      }
   } else if (name === 'createTicket') {
-    const response = await fetch(`${FUNCTION_BASE_URL}/CreateTicket`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(args),
-    });
-
-    if (!response.ok) {
-      return JSON.stringify({
-        error: `Function returned ${response.status}: ${response.statusText}`,
-        message: 'The ticket creation service is currently unavailable. Please try again later.'
+    try {
+      const response = await fetch(`${FUNCTION_BASE_URL}/createticket`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(args),
       });
-    }
 
-    result = await response.json();
+      if (!response.ok) {
+        const errorResult = {
+          error: `Function returned ${response.status}: ${response.statusText}`,
+          message: 'The ticket creation service is currently unavailable. Please try again later.'
+        };
+        console.log(`   Result:`, JSON.stringify(errorResult));
+        return JSON.stringify(errorResult);
+      }
+
+      result = await response.json();
+    } catch (fetchError: any) {
+      const errorResult = {
+        error: `Fetch failed: ${fetchError.message}`,
+        message: 'Could not connect to ticket creation service.'
+      };
+      console.log(`   Result:`, JSON.stringify(errorResult));
+      return JSON.stringify(errorResult);
+    }
   } else {
     throw new Error(`Unknown tool: ${name}`);
   }
 
-  console.log(`   Result:`, result);
+  console.log(`   Result:`, JSON.stringify(result));
   return JSON.stringify(result);
+  } catch (topLevelError: any) {
+    // Catch ANY error in tool execution and log it as a Result
+    const errorResult = {
+      error: `Tool execution failed: ${topLevelError.message}`,
+      message: 'An unexpected error occurred while executing the tool.',
+      stack: topLevelError.stack
+    };
+    console.log(`   Result:`, JSON.stringify(errorResult));
+    return JSON.stringify(errorResult);
+  }
 }
 
 // Emit custom telemetry (Application Insights)
@@ -195,13 +235,14 @@ export async function runAgent(userMessage: string): Promise<string> {
       role: 'system',
       content: `You are a helpful customer service agent. Use the available tools to help customers.
 
-IMPORTANT: When a customer mentions ANY problem, issue, or asks for help with something,
-you MUST create a support ticket using the createTicket tool. Always create a ticket
-for customer problems.
+Available tools:
+- getOrderStatus: Use this to check order status and tracking information
+- createTicket: Use this ONLY when the customer has a problem that needs support (e.g., order is delayed, missing, damaged, payment issue, or they explicitly request support)
 
-For order status inquiries, use the getOrderStatus tool.
-
-Be concise and professional in your responses.`,
+Guidelines:
+- For simple order status inquiries ("Where is my order?"), ONLY use getOrderStatus
+- Do NOT create a ticket unless there is an actual problem or the customer requests it
+- Be concise and professional in your responses`,
     },
     {
       role: 'user',
@@ -249,7 +290,7 @@ Be concise and professional in your responses.`,
       });
 
       console.log('✅ Assistant:', assistantMessage.content);
-      
+
       // Output JSON for backend parsing (usage will be displayed in UI)
       const result = {
         response: assistantMessage.content,
@@ -260,7 +301,7 @@ Be concise and professional in your responses.`,
         }
       };
       console.log('\n[JSON_OUTPUT]' + JSON.stringify(result) + '[/JSON_OUTPUT]');
-      
+
       return assistantMessage.content;
     }
 

@@ -48,6 +48,7 @@ import { Demo02RagSearch } from './components/demos/Demo02RagSearch';
 import { Demo03AgentTools } from './components/demos/Demo03AgentTools';
 import { Demo06AgenticRetrieval } from './components/demos/Demo06AgenticRetrieval';
 import { Demo07MultiAgent } from './components/demos/Demo07MultiAgent';
+import { Demo09HierarchicalClassification } from './components/demos/Demo09HierarchicalClassification';
 
 // API Configuration - use same origin in production, localhost in development
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 
@@ -282,7 +283,7 @@ interface Demo03Result {
 
 export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean; onThemeToggle: () => void }) {
   const styles = useStyles();
-  const [selectedTab, setSelectedTab] = useState<'demo01' | 'demo02' | 'demo03' | 'demo06' | 'demo07'>('demo01');
+  const [selectedTab, setSelectedTab] = useState<'demo01' | 'demo02' | 'demo03' | 'demo06' | 'demo07' | 'demo09'>('demo01');
   const [streamingEnabled, setStreamingEnabled] = useState(false);
   const [expandedArchitecture, setExpandedArchitecture] = useState<string | null>(null);
   // Demo 01, 02, 03, 06, 07 state removed - managed by their hooks
@@ -324,10 +325,11 @@ export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean
     'demo02': '/diagrams/demo02_simple_rag.png',
     'demo03': '/diagrams/demo03_agent_tools.png',
     'demo06': '/diagrams/demo06_agentic_retrieval.png',
-    'demo07': '/diagrams/demo07_multi_agent.png'
+    'demo07': '/diagrams/demo07_multi_agent.png',
+    'demo09': '/diagrams/demo09_hierarchical.png'
   };
 
-  const handleTabChange = (tab: 'demo01' | 'demo02' | 'demo03' | 'demo06' | 'demo07') => {
+  const handleTabChange = (tab: 'demo01' | 'demo02' | 'demo03' | 'demo06' | 'demo07' | 'demo09') => {
     setSelectedTab(tab);
     // All demo state is now managed by individual component hooks
     // No need to clear state here - each component manages its own state
@@ -339,7 +341,7 @@ export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean
 
   // Demo 02 image handlers removed - now in useDemo02 hook
 
-  const fillQuestion = (demo: 'demo01' | 'demo02' | 'demo03' | 'demo06' | 'demo07', text: string) => {
+  const fillQuestion = (demo: 'demo01' | 'demo02' | 'demo03' | 'demo06' | 'demo07' | 'demo09', text: string) => {
     // All demos now handle their own state via hooks
     // This function is passed to components that may need it for future extensibility
   };
@@ -380,6 +382,9 @@ export default function App({ isDarkMode, onThemeToggle }: { isDarkMode: boolean
         </Tab>
         <Tab icon={<BotSparkle20Regular />} value="demo07">
           Multi-Agent
+        </Tab>
+        <Tab icon={<Target20Regular />} value="demo09">
+          Hierarchical
         </Tab>
       </TabList>
 
@@ -962,6 +967,177 @@ if (response.choices[0].message.tool_calls) {
 
       {selectedTab === 'demo07' && (
         <Demo07MultiAgent onFillExample={fillQuestion} />
+      )}
+
+      {selectedTab === 'demo09' && (
+        <>
+          <Card className={styles.demoSection}>
+            <Demo09HierarchicalClassification />
+          </Card>
+
+          <div className={styles.learnMoreDivider}>
+            <div className={styles.learnMoreLabel}>
+              <Library20Regular />
+              <span>Learn More</span>
+            </div>
+          </div>
+
+          <Card className={styles.educationalSection}>
+            <CardHeader
+              header={
+                <Button
+                  appearance="transparent"
+                  onClick={() => toggleArchitecture('demo09-how')}
+                  style={{ width: '100%', justifyContent: 'flex-start', padding: '12px' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <BookInformation20Regular />
+                    <Text className={styles.educationalCardHeader}>How It Works</Text>
+                  </div>
+                </Button>
+              }
+            />
+            {expandedArchitecture === 'demo09-how' && (
+              <div style={{ padding: '16px' }}>
+                <Text weight="semibold" block style={{ marginBottom: '8px' }}>Three-Tier Hybrid Approach:</Text>
+                <div className={styles.flowStep}>
+                  <Text>1. Keyword Triage</Text>
+                  <ChevronRight20Regular />
+                  <Text>2. Vector Similarity</Text>
+                  <ChevronRight20Regular />
+                  <Text>3. LLM Validation</Text>
+                </div>
+
+                <Text weight="semibold" block style={{ marginTop: '16px', marginBottom: '8px' }}>Technology:</Text>
+                <div className={styles.techItem}>
+                  <Text>• <strong>Tier 1:</strong> Keyword matching (80% coverage, &lt;1ms, free)</Text>
+                </div>
+                <div className={styles.techItem}>
+                  <Text>• <strong>Tier 2:</strong> Enriched embeddings (text-embedding-3-large) with cosine similarity</Text>
+                </div>
+                <div className={styles.techItem}>
+                  <Text>• <strong>Tier 3:</strong> GPT-4o-mini validation with confidence boosting (1.5x EXCELLENT, 1.3x GOOD, 1.1x FAIR, 0.8x POOR)</Text>
+                </div>
+                <div className={styles.techItem}>
+                  <Text>• 15 main categories, 125 subcategories with enriched user phrases</Text>
+                </div>
+                <div className={styles.techItem}>
+                  <Text>• <strong>Results:</strong> 83.7% average confidence, 93% above 60% threshold</Text>
+                </div>
+              </div>
+            )}
+          </Card>
+
+          <Card className={styles.educationalSection}>
+            <CardHeader
+              header={
+                <Button
+                  appearance="transparent"
+                  onClick={() => toggleArchitecture('demo09-arch')}
+                  style={{ width: '100%', justifyContent: 'flex-start', padding: '12px' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Flowchart20Regular />
+                    <Text className={styles.educationalCardHeader}>Architecture</Text>
+                  </div>
+                </Button>
+              }
+            />
+            {expandedArchitecture === 'demo09-arch' && (
+              <div style={{ padding: '16px' }}>
+                {architectureDiagrams['demo09'] && (
+                  <img 
+                    src={architectureDiagrams['demo09']} 
+                    alt="Demo 09 Architecture" 
+                    style={{ width: '100%', borderRadius: '8px', marginBottom: '16px' }}
+                  />
+                )}
+                <Text block style={{ marginBottom: '8px' }}>
+                  <strong>Enrichment Strategy:</strong> All 125 subcategories enriched with common user phrases
+                </Text>
+                <Text block style={{ marginBottom: '8px' }}>
+                  Example: "Network: VPN. Common issues include: VPN, virtual private network, VPN disconnects, VPN keeps dropping, cannot connect VPN, VPN not working"
+                </Text>
+                <Text block>
+                  <strong>Pre-computed Index:</strong> taxonomy_index.json (125 embeddings, 384,877 lines)
+                </Text>
+              </div>
+            )}
+          </Card>
+
+          <Card className={styles.educationalSection}>
+            <CardHeader
+              header={
+                <Button
+                  appearance="transparent"
+                  onClick={() => toggleSnippet('demo09-code')}
+                  style={{ width: '100%', justifyContent: 'flex-start', padding: '12px' }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Code20Regular />
+                    <Text className={styles.educationalCardHeader}>Code Sample</Text>
+                  </div>
+                </Button>
+              }
+            />
+            {expandedSnippets.has('demo09-code') && (
+              <div style={{ padding: '16px' }}>
+                <Text block style={{ marginBottom: '8px' }}>
+                  <strong>Python Hierarchical Classifier (function_app.py):</strong>
+                </Text>
+                <pre className="language-python">
+                  <code className="language-python">{`@app.route(route="hierarchical-classify", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+def hierarchical_classify(req: func.HttpRequest) -> func.HttpResponse:
+    # Step 1: Parse request
+    text = req.get_json().get('text')
+    
+    # Step 2: Vector similarity (base confidence 60-70%)
+    classifier = HierarchicalClassifier()
+    matches = classifier.classify(text, top_k=5)
+    top_match = matches[0]
+    base_confidence = top_match['confidence']
+    
+    # Step 3: LLM validation with GPT-4o-mini
+    validation_prompt = f"""You are a ticket classification validator.
+User's issue: "{text}"
+Proposed: {top_match['mainCategory']} / {top_match['subCategory']}
+Does this classification seem accurate? EXCELLENT/GOOD/FAIR/POOR"""
+    
+    validation = openai_client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": validation_prompt}],
+        temperature=0,
+        max_tokens=10
+    )
+    
+    quality = validation.choices[0].message.content.strip().upper()
+    
+    # Step 4: Boost confidence based on validation
+    if quality == "EXCELLENT":
+        final_confidence = min(base_confidence * 1.5, 0.99)
+    elif quality == "GOOD":
+        final_confidence = min(base_confidence * 1.3, 0.95)
+    elif quality == "FAIR":
+        final_confidence = min(base_confidence * 1.1, 0.85)
+    else:
+        final_confidence = base_confidence * 0.8
+    
+    return func.HttpResponse(
+        body=json.dumps({
+            "mainCategory": top_match['mainCategory'],
+            "subCategory": top_match['subCategory'],
+            "confidence": final_confidence,
+            "validationQuality": quality,
+            "baseConfidence": base_confidence,
+            "alternativeMatches": matches[1:]
+        }),
+        mimetype="application/json"
+    )`}</code>
+                </pre>
+              </div>
+            )}
+          </Card>
+        </>
       )}
 
       <div className={styles.footer}>
